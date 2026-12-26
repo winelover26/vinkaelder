@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vinkaelder-scan",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Højst 10 scanninger i minuttet pr. IP-adresse, så ingen kan løbe med din AI-kredit.
+  "ratelimits": [
+    { "name": "SCAN_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

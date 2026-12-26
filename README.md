@@ -10,8 +10,8 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 - Nøgletal: antal flasker, værdi på lager, antal drukne og gennemsnitlige stjerner
 - Tilføj, redigér og slet, med "Fortryd"
 - "Drukket i dag" med ét tryk, hvorefter du giver stjerner
-- Alle data gemmes **lokalt på telefonen** (SQLite). Der er ingen login, og intet sendes ud
-- **Etiket-scanning med AI** (kommer i næste version): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
+- Alle data gemmes **lokalt på telefonen** (SQLite). Der er ingen login. Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
+- **Etiket-scanning med AI** (kræver scan-serveren i `server/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
 
 ## Kom i gang (Windows)
 
@@ -33,6 +33,7 @@ App.tsx                    Hovedskærm: nøgletal, faner, søgning og liste
 src/db.ts                  Database (SQLite): opret, hent, gem, slet
 src/types.ts               Datatyper og hjælpefunktioner til datoer og kroner
 src/ai.ts                  Etiket-scanning (kalder en server, der skjuler API-nøglen)
+server/                    Scan-server (Cloudflare Worker), se server/README.md
 src/components/WineCard    Kort for en flaske
 src/components/WineForm    Formular til ny eller redigeret vin
 src/components/Stars       Stjernevurdering
@@ -41,5 +42,5 @@ src/components/Stars       Stjernevurdering
 ## Køreplan
 
 - [x] Version 1: lokal vinliste med stjerner, priser og datoer
-- [ ] Version 2: AI-scanning af etiketter via en lille server
+- [x] Version 2: AI-scanning af etiketter via en lille server
 - [ ] Version 3: app-ikon, skærmbilleder og udgivelse på App Store

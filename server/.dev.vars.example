@@ -1,0 +1,2 @@
+# Kopiér filen til .dev.vars og indsæt din egen nøgle. .dev.vars kommer aldrig på GitHub.
+ANTHROPIC_API_KEY=

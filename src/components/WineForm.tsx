@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
@@ -27,6 +28,18 @@ type Props = {
   onSave: (w: WineInput) => void;
   onClose: () => void;
 };
+
+/** Gør fotoet mindre (længste side 1568 px), så scanningen er hurtigere og billigere. */
+async function shrinkPhoto(photo: ImagePicker.ImagePickerAsset): Promise<string> {
+  const context = ImageManipulator.manipulate(photo.uri);
+  if (Math.max(photo.width, photo.height) > 1568) {
+    context.resize(photo.width >= photo.height ? { width: 1568 } : { height: 1568 });
+  }
+  const image = await context.renderAsync();
+  const { base64 } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
+  if (!base64) throw new Error('Billedet kunne ikke læses.');
+  return base64;
+}
 
 export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onClose }: Props) {
   const [w, setW] = useState<WineInput>(emptyWine());
@@ -57,13 +70,14 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert('Kameraet er slået fra', 'Giv Vinkælder adgang til kameraet i Indstillinger for at scanne etiketter.');
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 0.6, base64: true });
-    if (result.canceled || !result.assets[0]?.base64) return;
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 1 });
+    const photo = result.canceled ? null : result.assets[0];
+    if (!photo) return;
 
     setScanning(true);
     setScanNote('Læser etiketten…');
     try {
-      const r = await scanLabel(result.assets[0].base64);
+      const r = await scanLabel(await shrinkPhoto(photo));
       if (!r.name) {
         setScanNote('Jeg kunne ikke læse en etiket. Prøv et skarpere billede, eller udfyld selv.');
         return;
