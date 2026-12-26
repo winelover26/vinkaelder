@@ -1,0 +1,46 @@
+import type { WineType } from './types';
+import { WINE_TYPES } from './types';
+
+/**
+ * Etiket-scanning med AI.
+ *
+ * Appen sender billedet til en lille server (sættes op i trin 2), som kalder AI'en.
+ * API-nøglen ligger kun på serveren, aldrig i appen.
+ * Adressen sættes i filen .env som EXPO_PUBLIC_SCAN_URL=https://...
+ */
+const SCAN_URL = process.env.EXPO_PUBLIC_SCAN_URL;
+
+export const scanningEnabled = Boolean(SCAN_URL);
+
+export type LabelResult = {
+  name: string;
+  producer: string;
+  vintage: string;
+  type: WineType | '';
+  grape: string;
+  region: string;
+};
+
+export async function scanLabel(base64Jpeg: string): Promise<LabelResult> {
+  if (!SCAN_URL) throw new Error('Scanning er ikke sat op endnu.');
+
+  const res = await fetch(SCAN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image: base64Jpeg }),
+  });
+  if (!res.ok) throw new Error(`Serveren svarede ${res.status}`);
+
+  const data = await res.json();
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  const type = str(data.type) as WineType;
+
+  return {
+    name: str(data.name),
+    producer: str(data.producer),
+    vintage: str(data.vintage).replace(/\D/g, '').slice(0, 4),
+    type: WINE_TYPES.includes(type) ? type : '',
+    grape: str(data.grape),
+    region: str(data.region),
+  };
+}

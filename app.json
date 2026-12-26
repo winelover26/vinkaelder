@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Vinkælder",
+    "slug": "vinkaelder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#5c0f26"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dk.winelover26.vinkaelder",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "dk.winelover26.vinkaelder",
+      "adaptiveIcon": {
+        "backgroundColor": "#5c0f26",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Vinkælder bruger kameraet til at tage et billede af vinens etiket, så navn og årgang kan udfyldes automatisk.",
+          "photosPermission": "Vinkælder bruger dine billeder, så du kan vælge et foto af en vinetiket.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
