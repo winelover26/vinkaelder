@@ -9,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -17,7 +16,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
 import { colors } from '../theme';
-import { WINE_TYPES, emptyWine, isValidDate, today, type WineInput } from '../types';
+import { WINE_TYPES, emptyWine, inStock, isValidDate, parseKr, priceToText, today, type Drink, type WineInput } from '../types';
+import { DateField, Field, Stepper, fieldStyles } from './Fields';
 import { Stars } from './Stars';
 
 type Props = {
@@ -28,6 +28,9 @@ type Props = {
   onSave: (w: WineInput) => void;
   onClose: () => void;
 };
+
+/** Et køb, mens det redigeres: prisen er tekst, så man kan skrive komma. */
+type PurchaseDraft = { quantity: number; priceText: string; bought: string | null };
 
 /** Gør fotoet mindre (længste side 1568 px), så scanningen er hurtigere og billigere. */
 async function shrinkPhoto(photo: ImagePicker.ImagePickerAsset): Promise<string> {
@@ -43,7 +46,8 @@ async function shrinkPhoto(photo: ImagePicker.ImagePickerAsset): Promise<string>
 
 export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onClose }: Props) {
   const [w, setW] = useState<WineInput>(emptyWine());
-  const [priceText, setPriceText] = useState('');
+  const [purchases, setPurchases] = useState<PurchaseDraft[]>([]);
+  const [drinks, setDrinks] = useState<Drink[]>([]);
   const [scanning, setScanning] = useState(false);
   const [scanNote, setScanNote] = useState('');
 
@@ -51,7 +55,8 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
     if (!visible) return;
     const start = initial ?? emptyWine();
     setW(start);
-    setPriceText(start.price != null ? String(start.price).replace('.', ',') : '');
+    setPurchases(start.purchases.map((p) => ({ quantity: p.quantity, priceText: priceToText(p.price), bought: p.bought })));
+    setDrinks(start.drinks);
     setScanNote('');
     if (startWithScan) scan();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,6 +64,11 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
 
   const set = <K extends keyof WineInput>(key: K, value: WineInput[K]) =>
     setW((prev) => ({ ...prev, [key]: value }));
+
+  const changePurchase = (i: number, patch: Partial<PurchaseDraft>) =>
+    setPurchases((list) => list.map((p, n) => (n === i ? { ...p, ...patch } : p)));
+  const changeDrink = (i: number, patch: Partial<Drink>) =>
+    setDrinks((list) => list.map((d, n) => (n === i ? { ...d, ...patch } : d)));
 
   async function scan() {
     if (!scanningEnabled) {
@@ -92,7 +102,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
         type: r.type || prev.type,
       }));
       setScanNote('✓ Udfyldt fra etiketten. Tjek felterne, og tilføj prisen.');
-    } catch (e) {
+    } catch {
       setScanNote('Scanningen mislykkedes. Udfyld felterne selv.');
     } finally {
       setScanning(false);
@@ -104,13 +114,21 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert('Mangler navn', 'Giv vinen et navn.');
       return;
     }
-    for (const [label, d] of [['Købt', w.bought], ['Drukket', w.drunk]] as const) {
+    const dates = [...purchases.map((p) => ['Købt', p.bought] as const), ...drinks.map((d) => ['Drukket', d.drunk] as const)];
+    for (const [label, d] of dates) {
       if (d && !isValidDate(d)) {
         Alert.alert('Forkert dato', `${label}-datoen skal skrives som ÅÅÅÅ-MM-DD, f.eks. ${today()}.`);
         return;
       }
     }
-    const price = priceText.trim() ? parseFloat(priceText.replace(/\./g, '').replace(',', '.')) : null;
+    const bottles = {
+      purchases: purchases.map((p) => ({ quantity: p.quantity, price: parseKr(p.priceText), bought: p.bought || null })),
+      drinks,
+    };
+    if (inStock(bottles) < 0) {
+      Alert.alert('Antallet passer ikke', 'Du kan ikke have drukket flere flasker, end du har købt.');
+      return;
+    }
     onSave({
       ...w,
       name: w.name.trim(),
@@ -119,9 +137,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       grape: w.grape.trim(),
       region: w.region.trim(),
       notes: w.notes.trim(),
-      price: price != null && !isNaN(price) ? price : null,
-      bought: w.bought || null,
-      drunk: w.drunk || null,
+      ...bottles,
     });
   }
 
@@ -146,7 +162,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
             <Field label="Producent" value={w.producer} onChange={(v) => set('producer', v)} />
             <Field label="Årgang" value={w.vintage} onChange={(v) => set('vintage', v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2019" />
 
-            <Text style={styles.label}>Type</Text>
+            <Text style={fieldStyles.label}>Type</Text>
             <View style={styles.chips}>
               {WINE_TYPES.map((t) => (
                 <Pressable key={t} onPress={() => set('type', t)} style={[styles.chip, w.type === t && styles.chipOn]}>
@@ -157,12 +173,35 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
 
             <Field label="Drue" value={w.grape} onChange={(v) => set('grape', v)} />
             <Field label="Land / region" value={w.region} onChange={(v) => set('region', v)} placeholder="Italien, Piemonte" />
-            <Field label="Pris (kr.)" value={priceText} onChange={setPriceText} keyboardType="decimal-pad" placeholder="149" />
 
-            <DateField label="Købt" value={w.bought} onChange={(v) => set('bought', v)} />
-            <DateField label="Drukket" value={w.drunk} onChange={(v) => set('drunk', v)} />
+            {purchases.map((p, i) => (
+              <View key={i} style={styles.group}>
+                <GroupHeader
+                  title={purchases.length > 1 ? `Køb ${i + 1}` : 'Køb'}
+                  onRemove={purchases.length > 1 ? () => setPurchases((list) => list.filter((_, n) => n !== i)) : undefined}
+                />
+                <Stepper label="Antal flasker" value={p.quantity} onChange={(quantity) => changePurchase(i, { quantity })} />
+                <Field label="Pris pr. flaske (kr.)" value={p.priceText} onChange={(priceText) => changePurchase(i, { priceText })} keyboardType="decimal-pad" placeholder="149" />
+                <DateField label="Købt" value={p.bought} onChange={(bought) => changePurchase(i, { bought })} />
+              </View>
+            ))}
+            {isEdit && (
+              <AddButton
+                text="+ Tilføj et køb"
+                onPress={() => setPurchases((list) => [...list, { quantity: 1, priceText: list.at(-1)?.priceText ?? '', bought: today() }])}
+              />
+            )}
 
-            <Text style={styles.label}>Stjerner</Text>
+            {drinks.map((d, i) => (
+              <View key={i} style={styles.group}>
+                <GroupHeader title="Drukket" onRemove={() => setDrinks((list) => list.filter((_, n) => n !== i))} />
+                <Stepper label="Antal flasker" value={d.quantity} onChange={(quantity) => changeDrink(i, { quantity })} />
+                <DateField label="Dato" value={d.drunk} onChange={(drunk) => changeDrink(i, { drunk })} />
+              </View>
+            ))}
+            <AddButton text="+ Tilføj drukne flasker" onPress={() => setDrinks((list) => [...list, { quantity: 1, drunk: today() }])} />
+
+            <Text style={fieldStyles.label}>Stjerner</Text>
             <Stars value={w.rating} onChange={(v) => set('rating', v)} size={32} />
 
             <Field label="Noter" value={w.notes} onChange={(v) => set('notes', v)} multiline placeholder="Smag, anledning, hvem du drak den med…" />
@@ -177,47 +216,20 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
   );
 }
 
-function Field(props: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  keyboardType?: 'default' | 'number-pad' | 'decimal-pad';
-  multiline?: boolean;
-}) {
+function GroupHeader({ title, onRemove }: { title: string; onRemove?: () => void }) {
   return (
-    <View>
-      <Text style={styles.label}>{props.label}</Text>
-      <TextInput
-        style={[styles.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }]}
-        value={props.value}
-        onChangeText={props.onChange}
-        placeholder={props.placeholder}
-        placeholderTextColor="#b9a8ae"
-        keyboardType={props.keyboardType ?? 'default'}
-        multiline={props.multiline}
-      />
+    <View style={styles.groupHeader}>
+      <Text style={styles.groupTitle}>{title}</Text>
+      {onRemove ? <Pressable onPress={onRemove} hitSlop={10}><Text style={styles.remove}>Fjern</Text></Pressable> : null}
     </View>
   );
 }
 
-function DateField({ label, value, onChange }: { label: string; value: string | null; onChange: (v: string | null) => void }) {
+function AddButton({ text, onPress }: { text: string; onPress: () => void }) {
   return (
-    <View>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.dateRow}>
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
-          value={value ?? ''}
-          onChangeText={(v) => onChange(v || null)}
-          placeholder="ÅÅÅÅ-MM-DD"
-          placeholderTextColor="#b9a8ae"
-          keyboardType="numbers-and-punctuation"
-        />
-        <Pressable style={styles.smallBtn} onPress={() => onChange(today())}><Text style={styles.chipText}>I dag</Text></Pressable>
-        {value ? <Pressable style={styles.smallBtn} onPress={() => onChange(null)}><Text style={styles.chipText}>Ryd</Text></Pressable> : null}
-      </View>
-    </View>
+    <Pressable style={[fieldStyles.smallBtn, { alignItems: 'center' }]} onPress={onPress}>
+      <Text style={fieldStyles.btnText}>{text}</Text>
+    </Pressable>
   );
 }
 
@@ -244,24 +256,14 @@ const styles = StyleSheet.create({
   },
   scanText: { fontSize: 16, fontWeight: '700', color: '#2a1408' },
   scanNote: { backgroundColor: colors.soft, borderRadius: 10, padding: 10, color: colors.ink },
-  label: { fontSize: 14, fontWeight: '600', color: colors.mute, marginBottom: 4 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.bg,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    minHeight: 44,
-    color: colors.ink,
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 20, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center', backgroundColor: colors.soft },
   chipOn: { backgroundColor: colors.wine },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  dateRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  smallBtn: { backgroundColor: colors.soft, borderRadius: 10, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
+  group: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, gap: 10 },
+  groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  groupTitle: { fontSize: 16, fontWeight: '700', color: colors.wine },
+  remove: { fontSize: 14, fontWeight: '600', color: colors.accent },
   saveBtn: { backgroundColor: colors.accent, borderRadius: 12, minHeight: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   saveText: { color: '#fff', fontSize: 17, fontWeight: '700' },
 });

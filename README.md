@@ -6,10 +6,11 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 
 ## Funktioner
 
-- Liste over flasker **på lager** og **drukne**, med søgning
-- Nøgletal: antal flasker, værdi på lager, antal drukne og gennemsnitlige stjerner
+- Fanerne **Kælder**, **Drukket** og **Indsigt**, med søgning i vinene
+- Nøgletal under Indsigt: antal flasker, værdi på lager, antal drukne og gennemsnitlige stjerner
 - Tilføj, redigér og slet, med "Fortryd"
-- "Drukket i dag" med ét tryk, hvorefter du giver stjerner
+- Flere flasker af samme vin: "Køb flere" lægger nye flasker oven i, med egen pris og dato
+- "Drik" trækker flasker fra lageret, og du giver stjerner
 - Alle data gemmes **lokalt på telefonen** (SQLite). Der er ingen login. Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
 - **Etiket-scanning med AI** (kræver scan-serveren i `server/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
 
