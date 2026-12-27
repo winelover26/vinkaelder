@@ -89,6 +89,11 @@
     "locales": {
       "da": "./languages/da.json",
       "en": "./languages/en.json"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f976bff9-883a-4efe-a3ed-46d990c5927b"
+      }
     }
   }
 }
