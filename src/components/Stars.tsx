@@ -14,7 +14,7 @@ export function Stars({ value, onChange, size = 18 }: Props) {
     <View style={styles.row} accessibilityLabel={t.common.starsOf5(value)}>
       {[1, 2, 3, 4, 5].map((i) => {
         const star = (
-          <Text style={{ fontSize: size, color: i <= value ? colors.gold : colors.line }}>★</Text>
+          <Text style={{ fontSize: size, color: i <= value ? colors.star : colors.line }}>★</Text>
         );
         if (!onChange) return <View key={i}>{star}</View>;
         return (

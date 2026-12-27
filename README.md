@@ -1,4 +1,4 @@
-# Vinkælder 🍷
+# Min Vin 🍷
 
 En iPhone-app til at holde styr på vinen derhjemme: hvad du har på lager, hvornår den er købt, hvad den kostede, hvornår den blev drukket, og hvor god den var (1–5 stjerner).
 

@@ -23,7 +23,7 @@ export const da = {
     starsOf5: (n: number) => `${n} af 5 stjerner`,
   },
   home: {
-    title: 'Min vinkælder',
+    title: 'Min Vin',
     tagline: 'Til dig, der husker smagen, men ikke navnet',
     scan: 'Scan etiket',
     addManually: 'Tilføj manuelt',
@@ -31,8 +31,10 @@ export const da = {
     tabDrunk: 'Drukket',
     tabInsights: 'Indsigt',
     search: 'Søg i vin, drue, land…',
+    allTypes: 'Alle',
+    shown: (n: number) => `${bottles(n)} · nyeste først`,
     noMatches: 'Ingen vine matcher din søgning.',
-    emptyCellar: 'Kælderen er tom. Tryk på "Scan etiket" eller "Tilføj manuelt" for at tilføje din første flaske.',
+    emptyCellar: 'Kælderen er tom. Tryk på kameraet eller "Tilføj manuelt" for at tilføje din første flaske.',
     emptyDrunk: 'Du har ikke markeret nogen flasker som drukket endnu.',
   },
   insights: {
@@ -103,7 +105,7 @@ export const da = {
     notReadyTitle: 'Scanning er ikke sat op',
     notReadyText: 'Udfyld felterne selv indtil videre.',
     noCameraTitle: 'Kameraet er slået fra',
-    noCameraText: 'Giv Vinkælder adgang til kameraet i Indstillinger for at scanne etiketter.',
+    noCameraText: 'Giv Min Vin adgang til kameraet i Indstillinger for at scanne etiketter.',
   },
   sheet: {
     buyTitle: 'Køb flere',

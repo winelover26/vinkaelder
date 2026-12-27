@@ -20,7 +20,7 @@ export const en: Translation = {
     starsOf5: (n) => `${n} out of 5 stars`,
   },
   home: {
-    title: 'My wine cellar',
+    title: 'Min Vin',
     tagline: 'For those who remember the taste, but not the name',
     scan: 'Scan label',
     addManually: 'Add manually',
@@ -28,8 +28,10 @@ export const en: Translation = {
     tabDrunk: 'Enjoyed',
     tabInsights: 'Insights',
     search: 'Search wine, grape, country…',
+    allTypes: 'All',
+    shown: (n) => `${bottles(n)} · newest first`,
     noMatches: 'No wines match your search.',
-    emptyCellar: 'Your cellar is empty. Tap "Scan label" or "Add manually" to add your first bottle.',
+    emptyCellar: 'Your cellar is empty. Tap the camera or "Add manually" to add your first bottle.',
     emptyDrunk: 'You haven’t marked any bottles as enjoyed yet.',
   },
   insights: {
@@ -100,7 +102,7 @@ export const en: Translation = {
     notReadyTitle: 'Scanning is not set up',
     notReadyText: 'Please fill in the fields yourself for now.',
     noCameraTitle: 'The camera is turned off',
-    noCameraText: 'Give Vinkælder access to the camera in Settings to scan labels.',
+    noCameraText: 'Give Min Vin access to the camera in Settings to scan labels.',
   },
   sheet: {
     buyTitle: 'Buy more',

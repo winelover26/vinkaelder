@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
     minHeight: 40,
     justifyContent: 'center',
   },
-  drink: { backgroundColor: colors.accent },
+  drink: { backgroundColor: colors.wine },
   btnText: { fontSize: 14, fontWeight: '600', color: colors.ink },
 });
