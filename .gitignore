@@ -44,3 +44,7 @@ yarn-error.*
 # scan-server
 .dev.vars
 .wrangler/
+
+# supabase
+supabase/.temp/
+supabase/functions/.env

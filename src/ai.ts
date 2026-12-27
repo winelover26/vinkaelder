@@ -10,6 +10,8 @@ import { WINE_TYPES } from './types';
  * Adressen sættes i filen .env som EXPO_PUBLIC_SCAN_URL=https://...
  */
 const SCAN_URL = process.env.EXPO_PUBLIC_SCAN_URL;
+/** Supabases offentlige nøgle (sb_publishable_…). Den må gerne ligge i appen. */
+const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
 export const scanningEnabled = Boolean(SCAN_URL);
 
@@ -27,7 +29,11 @@ export async function scanLabel(base64Jpeg: string): Promise<LabelResult> {
 
   const res = await fetch(SCAN_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      // x-region sørger for, at billedet behandles på serveren i Frankfurt.
+      ...(SUPABASE_KEY ? { apikey: SUPABASE_KEY, 'x-region': 'eu-central-1' } : {}),
+    },
     body: JSON.stringify({ image: base64Jpeg, language }),
   });
   if (!res.ok) throw new Error(`Serveren svarede ${res.status}`);

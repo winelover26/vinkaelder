@@ -12,7 +12,7 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 - Flere flasker af samme vin: "Køb flere" lægger nye flasker oven i, med egen pris og dato
 - "Drik" trækker flasker fra lageret, og du giver stjerner
 - Alle data gemmes **lokalt på telefonen** (SQLite). Der er ingen login. Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
-- **Etiket-scanning med AI** (kræver scan-serveren i `server/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
+- **Etiket-scanning med AI** (kræver scan-serveren i `supabase/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
 
 ## Kom i gang (Windows)
 
@@ -47,7 +47,8 @@ src/types.ts               Datatyper og beregning af lager og værdi
 src/i18n/                  Sprogfiler og valg af sprog
 src/format.ts              Datoer og priser i telefonens format
 src/ai.ts                  Etiket-scanning (kalder en server, der skjuler API-nøglen)
-server/                    Scan-server (Cloudflare Worker), se server/README.md
+supabase/                  Scan-server og database (Supabase, Frankfurt), se supabase/README.md
+server/                    Tidligere scan-server (Cloudflare Worker)
 src/components/WineCard    Kort for en flaske
 src/components/WineForm    Formular til ny eller redigeret vin
 src/components/Stars       Stjernevurdering
