@@ -15,7 +15,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "dk.winelover26.vinkaelder",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -36,11 +37,24 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Vinkælder bruger kameraet til at tage et billede af vinens etiket, så navn og årgang kan udfyldes automatisk.",
-          "photosPermission": "Vinkælder bruger dine billeder, så du kan vælge et foto af en vinetiket.",
+          "cameraPermission": "Vinkælder uses the camera to take a photo of the wine label, so the name and vintage can be filled in automatically.",
+          "photosPermission": "Vinkælder uses your photos so you can choose a picture of a wine label.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "da",
+            "en"
+          ]
+        }
       ]
-    ]
+    ],
+    "locales": {
+      "da": "./languages/da.json",
+      "en": "./languages/en.json"
+    }
   }
 }

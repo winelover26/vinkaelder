@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { formatDate, formatPrice } from '../format';
+import { t } from '../i18n';
 import { colors } from '../theme';
 import {
-  TYPE_COLORS, averagePrice, bottlesDrunk, formatBottles, formatDate, formatKr, inStock, lastBought, lastDrunk, type Wine,
+  TYPE_COLORS, averagePrice, bottlesDrunk, inStock, lastBought, lastDrunk, type Wine,
 } from '../types';
 import { Stars } from './Stars';
 
@@ -22,8 +24,8 @@ export function WineCard({ wine: w, onEdit, onBuy, onDrink, onDelete }: Props) {
   const drunkDate = lastDrunk(w);
   const samePrice = new Set(w.purchases.map((p) => p.price)).size === 1;
   const dates = [
-    bought ? `${w.purchases.length > 1 ? 'Senest købt' : 'Købt'} ${formatDate(bought)}` : '',
-    drunk ? `${drunk} drukket${drunkDate ? `, senest ${formatDate(drunkDate)}` : ''}` : '',
+    bought ? (w.purchases.length > 1 ? t.card.lastBought : t.card.bought)(formatDate(bought)) : '',
+    drunk ? (drunkDate ? t.card.drunkLast(drunk, formatDate(drunkDate)) : t.card.drunk(drunk)) : '',
   ].filter(Boolean).join(' · ');
 
   return (
@@ -39,12 +41,12 @@ export function WineCard({ wine: w, onEdit, onBuy, onDrink, onDelete }: Props) {
             {meta ? <Text style={styles.meta}>{meta}</Text> : null}
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            {price != null ? <Text style={styles.price}>{samePrice ? '' : 'ca. '}{formatKr(price)}</Text> : null}
+            {price != null ? <Text style={styles.price}>{samePrice ? formatPrice(price) : t.card.approx(formatPrice(price))}</Text> : null}
             <Stars value={w.rating} size={16} />
           </View>
         </View>
         <Text style={[styles.stock, stock === 0 && { color: colors.mute }]}>
-          {stock > 0 ? `${formatBottles(stock)} på lager` : 'Ingen på lager'}
+          {t.card.inStock(stock)}
         </Text>
         {dates ? <Text style={styles.meta}>{dates}</Text> : null}
         {w.notes ? <Text style={styles.notes}>{w.notes}</Text> : null}
@@ -52,17 +54,17 @@ export function WineCard({ wine: w, onEdit, onBuy, onDrink, onDelete }: Props) {
         <View style={styles.actions}>
           {stock > 0 && (
             <Pressable style={[styles.btn, styles.drink]} onPress={onDrink}>
-              <Text style={[styles.btnText, { color: '#fff' }]}>Drik</Text>
+              <Text style={[styles.btnText, { color: '#fff' }]}>{t.card.drink}</Text>
             </Pressable>
           )}
           <Pressable style={styles.btn} onPress={onBuy}>
-            <Text style={styles.btnText}>Køb flere</Text>
+            <Text style={styles.btnText}>{t.card.buyMore}</Text>
           </Pressable>
           <Pressable style={styles.btn} onPress={onEdit}>
-            <Text style={styles.btnText}>Redigér</Text>
+            <Text style={styles.btnText}>{t.common.edit}</Text>
           </Pressable>
           <Pressable style={styles.btn} onPress={onDelete}>
-            <Text style={styles.btnText}>Slet</Text>
+            <Text style={styles.btnText}>{t.common.delete}</Text>
           </Pressable>
         </View>
       </View>

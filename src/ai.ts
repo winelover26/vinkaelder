@@ -1,3 +1,4 @@
+import { language } from './i18n';
 import type { WineType } from './types';
 import { WINE_TYPES } from './types';
 
@@ -27,7 +28,7 @@ export async function scanLabel(base64Jpeg: string): Promise<LabelResult> {
   const res = await fetch(SCAN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image: base64Jpeg }),
+    body: JSON.stringify({ image: base64Jpeg, language }),
   });
   if (!res.ok) throw new Error(`Serveren svarede ${res.status}`);
 

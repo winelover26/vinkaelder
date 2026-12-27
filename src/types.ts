@@ -1,3 +1,4 @@
+/** Gemmes i databasen på dansk. Det viste navn kommer fra sprogfilerne (t.types). */
 export type WineType = 'Rød' | 'Hvid' | 'Rosé' | 'Mousserende' | 'Dessert' | 'Andet';
 
 export const WINE_TYPES: WineType[] = ['Rød', 'Hvid', 'Rosé', 'Mousserende', 'Dessert', 'Andet'];
@@ -73,23 +74,11 @@ export const lastPrice = (w: Bottles) => w.purchases.findLast((p) => p.price != 
 export const lastBought = (w: Bottles) => w.purchases.reduce((max, p) => ((p.bought ?? '') > max ? p.bought! : max), '');
 export const lastDrunk = (w: Bottles) => w.drinks.reduce((max, d) => ((d.drunk ?? '') > max ? d.drunk! : max), '');
 
-export const formatBottles = (n: number) => `${n} ${n === 1 ? 'flaske' : 'flasker'}`;
-
 /** Samme vin = samme navn, producent og årgang, uanset store og små bogstaver. */
 export function isSameWine(a: WineInput, b: WineInput): boolean {
   const key = (w: WineInput) => [w.name, w.producer, w.vintage].map((s) => s.trim().toLowerCase()).join('|');
   return key(a) === key(b);
 }
-
-/** "149,50", "149.50" og "1.200" -> tal. Tom eller ugyldig tekst -> null. */
-export function parseKr(text: string): number | null {
-  const s = text.trim();
-  const danish = s.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(s);
-  const n = parseFloat(danish ? s.replace(/\./g, '').replace(',', '.') : s);
-  return Number.isFinite(n) ? n : null;
-}
-
-export const priceToText = (price: number | null) => (price != null ? String(price).replace('.', ',') : '');
 
 /** Dagens dato i lokal tid som YYYY-MM-DD */
 export function today(): string {
@@ -97,19 +86,6 @@ export function today(): string {
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-/** "2026-12-26" -> "26. dec. 2026" */
-export function formatDate(iso: string | null): string {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return iso;
-  const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
-  return `${d}. ${months[m - 1]} ${y}`;
-}
-
-export function formatKr(n: number): string {
-  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' kr.';
 }
 
 export function isValidDate(s: string): boolean {

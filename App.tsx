@@ -10,9 +10,11 @@ import {
 import { BottleSheet } from './src/components/BottleSheet';
 import { WineCard } from './src/components/WineCard';
 import { WineForm } from './src/components/WineForm';
+import { formatDecimal, formatPrice } from './src/format';
+import { t } from './src/i18n';
 import { colors } from './src/theme';
 import {
-  bottlesDrunk, formatBottles, formatKr, inStock, isSameWine, lastBought, lastDrunk, stockValue,
+  bottlesDrunk, inStock, isSameWine, lastBought, lastDrunk, stockValue,
   type Drink, type Purchase, type Wine, type WineInput,
 } from './src/types';
 
@@ -29,9 +31,9 @@ export default function App() {
 type Tab = 'kælder' | 'drukket' | 'indsigt';
 
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'kælder', label: 'Kælder' },
-  { key: 'drukket', label: 'Drukket' },
-  { key: 'indsigt', label: 'Indsigt' },
+  { key: 'kælder', label: t.home.tabCellar },
+  { key: 'drukket', label: t.home.tabDrunk },
+  { key: 'indsigt', label: t.home.tabInsights },
 ];
 
 function Cellar() {
@@ -62,7 +64,7 @@ function Cellar() {
       lager: wines.reduce((sum, w) => sum + inStock(w), 0),
       value: wines.reduce((sum, w) => sum + stockValue(w), 0),
       drunk: wines.reduce((sum, w) => sum + bottlesDrunk(w), 0),
-      avg: rated.length ? (rated.reduce((s, w) => s + w.rating, 0) / rated.length).toFixed(1).replace('.', ',') : '–',
+      avg: rated.length ? formatDecimal(rated.reduce((s, w) => s + w.rating, 0) / rated.length) : '–',
     };
   }, [wines]);
 
@@ -72,7 +74,7 @@ function Cellar() {
     const q = query.trim().toLowerCase();
     return wines
       .filter((w) => (tab === 'kælder' ? inStock(w) > 0 : bottlesDrunk(w) > 0))
-      .filter((w) => !q || [w.name, w.producer, w.grape, w.region, w.type, w.vintage, w.notes].join(' ').toLowerCase().includes(q))
+      .filter((w) => !q || [w.name, w.producer, w.grape, w.region, t.types[w.type], w.vintage, w.notes].join(' ').toLowerCase().includes(q))
       .sort((a, b) => (tab === 'kælder'
         ? lastBought(b).localeCompare(lastBought(a))
         : lastDrunk(b).localeCompare(lastDrunk(a))));
@@ -96,12 +98,12 @@ function Cellar() {
   async function handleSave(input: WineInput) {
     if (form.editId != null) {
       await updateWine(db, form.editId, input);
-      await finishSave(inStock(input), 'Vinen er opdateret');
+      await finishSave(inStock(input), t.messages.updated);
       return;
     }
     const saveAsNew = async () => {
       await addWine(db, input);
-      await finishSave(inStock(input), 'Vinen er gemt');
+      await finishSave(inStock(input), t.messages.saved);
     };
     const existing = wines.find((w) => isSameWine(w, input));
     if (!existing) {
@@ -109,16 +111,16 @@ function Cellar() {
       return;
     }
     const total = inStock(existing) + inStock(input);
-    Alert.alert('Du har allerede denne vin', `Skal flaskerne lægges oven i? Så har du ${formatBottles(total)} på lager.`, [
+    Alert.alert(t.messages.duplicateTitle, t.messages.duplicateText(total), [
       {
-        text: 'Læg oven i',
+        text: t.messages.duplicateMerge,
         onPress: async () => {
           await mergeIntoWine(db, existing, input);
-          await finishSave(total, `Du har nu ${formatBottles(total)}`);
+          await finishSave(total, t.messages.nowHave(total));
         },
       },
-      { text: 'Opret som ny vin', onPress: saveAsNew },
-      { text: 'Annullér', style: 'cancel' },
+      { text: t.messages.duplicateNew, onPress: saveAsNew },
+      { text: t.common.cancel, style: 'cancel' },
     ]);
   }
 
@@ -127,7 +129,7 @@ function Cellar() {
     await addPurchase(db, w.id, p);
     await reload();
     setTab('kælder');
-    showToast(`Du har nu ${formatBottles(inStock(w) + p.quantity)}`);
+    showToast(t.messages.nowHave(inStock(w) + p.quantity));
   }
 
   async function handleDrink(w: Wine, d: Drink, rating: number, notes: string) {
@@ -136,13 +138,13 @@ function Cellar() {
     await reload();
     const left = inStock(w) - d.quantity;
     if (left === 0) setTab('drukket');
-    showToast(left > 0 ? `Skål! ${formatBottles(left)} tilbage` : 'Skål! Det var den sidste flaske');
+    showToast(left > 0 ? t.messages.cheersLeft(left) : t.messages.cheersLast);
   }
 
   async function handleDelete(w: Wine) {
     await deleteWine(db, w.id);
     await reload();
-    showToast(`"${w.name}" er slettet`, w);
+    showToast(t.messages.deleted(w.name), w);
   }
 
   async function handleUndo() {
@@ -165,14 +167,14 @@ function Cellar() {
         ListHeaderComponent={
           <>
             <View style={styles.hero}>
-              <Text style={styles.h1}>Min vinkælder</Text>
-              <Text style={styles.lead}>Til dig, der husker smagen, men ikke navnet</Text>
+              <Text style={styles.h1}>{t.home.title}</Text>
+              <Text style={styles.lead}>{t.home.tagline}</Text>
               <View style={styles.heroBtns}>
                 <Pressable style={styles.scanBtn} onPress={() => openNew(true)}>
-                  <Text style={styles.scanText}>Scan etiket</Text>
+                  <Text style={styles.scanText}>{t.home.scan}</Text>
                 </Pressable>
                 <Pressable style={styles.addBtn} onPress={() => openNew(false)}>
-                  <Text style={styles.addText}>Tilføj manuelt</Text>
+                  <Text style={styles.addText}>{t.home.addManually}</Text>
                 </Pressable>
               </View>
             </View>
@@ -196,7 +198,7 @@ function Cellar() {
                   style={styles.search}
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="Søg i vin, drue, land…"
+                  placeholder={t.home.search}
                   placeholderTextColor="#b9a8ae"
                   clearButtonMode="while-editing"
                 />
@@ -217,18 +219,18 @@ function Cellar() {
         )}
         ListEmptyComponent={tab === 'indsigt' ? (
           <View style={styles.stats}>
-            <Stat value={String(stats.lager)} label="flasker på lager" />
-            <Stat value={formatKr(stats.value)} label="værdi på lager" />
-            <Stat value={String(stats.drunk)} label="flasker drukket" />
-            <Stat value={stats.avg} label="stjerner i snit" />
+            <Stat value={String(stats.lager)} label={t.insights.inStock} />
+            <Stat value={formatPrice(stats.value)} label={t.insights.value} />
+            <Stat value={String(stats.drunk)} label={t.insights.drunk} />
+            <Stat value={stats.avg} label={t.insights.averageStars} />
           </View>
         ) : (
           <Text style={styles.empty}>
             {query
-              ? 'Ingen vine matcher din søgning.'
+              ? t.home.noMatches
               : tab === 'kælder'
-                ? 'Kælderen er tom. Tryk på "Scan etiket" eller "Tilføj manuelt" for at tilføje din første flaske.'
-                : 'Du har ikke markeret nogen flasker som drukket endnu.'}
+                ? t.home.emptyCellar
+                : t.home.emptyDrunk}
           </Text>
         )}
       />
@@ -238,7 +240,7 @@ function Cellar() {
           <Text style={styles.toastText}>{toast.msg}</Text>
           {toast.undo && (
             <Pressable style={styles.undo} onPress={handleUndo}>
-              <Text style={styles.undoText}>Fortryd</Text>
+              <Text style={styles.undoText}>{t.common.undo}</Text>
             </Pressable>
           )}
         </View>

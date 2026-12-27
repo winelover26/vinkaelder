@@ -1,0 +1,26 @@
+import { getLocales } from 'expo-localization';
+import { da, type Translation } from './da';
+import { en } from './en';
+
+/**
+ * Sprog i appen. Nyt sprog: lav en fil som en.ts, tilføj den her,
+ * og tilføj sproget i app.json og mappen languages/ (se README).
+ */
+const translations: Record<string, Translation> = { da, en };
+const FALLBACK = 'en';
+
+const locales = getLocales();
+
+/** Det første af telefonens sprog, som appen kan. Ellers engelsk. */
+export const language =
+  locales.map((l) => l.languageCode ?? '').find((code) => translations[code]) ?? FALLBACK;
+
+export const t = translations[language];
+
+// Valuta og komma følger telefonens region, så en dansker med engelsk telefon stadig ser kroner.
+const device = locales[0];
+export const currency = device?.currencyCode ?? 'DKK';
+/** Valutaens tegn, fx "kr." eller "$" */
+export const currencySymbol = device?.currencySymbol ?? currency;
+export const decimalSeparator = device?.decimalSeparator === '.' ? '.' : ',';
+export const formatLocale = device?.regionCode ? `${language}-${device.regionCode}` : language;

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { parsePrice, priceToText } from '../format';
+import { currencySymbol, t } from '../i18n';
 import { colors } from '../theme';
-import { formatBottles, inStock, isValidDate, lastPrice, parseKr, priceToText, today, type Drink, type Purchase, type Wine } from '../types';
+import { inStock, isValidDate, lastPrice, today, type Drink, type Purchase, type Wine } from '../types';
 import { DateField, Field, Stepper } from './Fields';
 import { Stars } from './Stars';
 
@@ -26,10 +28,10 @@ export function BottleSheet({ wine, mode, onBuy, onDrink, onClose }: Props) {
 
   function save() {
     if (date && !isValidDate(date)) {
-      Alert.alert('Forkert dato', `Datoen skal skrives som ÅÅÅÅ-MM-DD, f.eks. ${today()}.`);
+      Alert.alert(t.form.wrongDateTitle, t.form.wrongDateText(today()));
       return;
     }
-    if (buying) onBuy({ quantity, price: parseKr(priceText), bought: date });
+    if (buying) onBuy({ quantity, price: parsePrice(priceText), bought: date });
     else onDrink({ quantity, drunk: date }, rating, notes.trim());
   }
 
@@ -39,32 +41,32 @@ export function BottleSheet({ wine, mode, onBuy, onDrink, onClose }: Props) {
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['bottom']}>
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-              <Text style={styles.title}>{buying ? 'Køb flere' : 'Drik'}</Text>
+              <Text style={styles.title}>{buying ? t.sheet.buyTitle : t.sheet.drinkTitle}</Text>
               <Text style={styles.wine}>{[wine.name, wine.vintage].filter(Boolean).join(' ')}</Text>
 
-              <Stepper label="Antal flasker" value={quantity} onChange={setQuantity} max={buying ? undefined : stock} />
+              <Stepper label={t.form.quantity} value={quantity} onChange={setQuantity} max={buying ? undefined : stock} />
               <Text style={styles.sum}>
                 {buying
-                  ? `Du har ${formatBottles(stock)} nu og får ${formatBottles(stock + quantity)} i alt.`
-                  : `Du har ${formatBottles(stock)} nu og får ${formatBottles(stock - quantity)} tilbage.`}
+                  ? t.sheet.buySummary(stock, stock + quantity)
+                  : t.sheet.drinkSummary(stock, stock - quantity)}
               </Text>
 
-              {buying && <Field label="Pris pr. flaske (kr.)" value={priceText} onChange={setPriceText} keyboardType="decimal-pad" placeholder="149" />}
-              <DateField label={buying ? 'Købt' : 'Drukket'} value={date} onChange={setDate} />
+              {buying && <Field label={t.form.price(currencySymbol)} value={priceText} onChange={setPriceText} keyboardType="decimal-pad" placeholder="149" />}
+              <DateField label={buying ? t.form.bought : t.form.drunk} value={date} onChange={setDate} />
 
               {!buying && (
                 <>
-                  <Text style={styles.label}>Stjerner</Text>
+                  <Text style={styles.label}>{t.form.stars}</Text>
                   <Stars value={rating} onChange={setRating} size={32} />
-                  <Field label="Noter" value={notes} onChange={setNotes} multiline placeholder="Smag, anledning, hvem du drak den med…" />
+                  <Field label={t.form.notes} value={notes} onChange={setNotes} multiline placeholder={t.form.notesPlaceholder} />
                 </>
               )}
 
               <Pressable style={styles.saveBtn} onPress={save}>
-                <Text style={styles.saveText}>{buying ? `Tilføj ${formatBottles(quantity)}` : 'Skål!'}</Text>
+                <Text style={styles.saveText}>{buying ? t.sheet.add(quantity) : t.sheet.cheers}</Text>
               </Pressable>
               <Pressable style={styles.cancelBtn} onPress={onClose}>
-                <Text style={styles.cancelText}>Annullér</Text>
+                <Text style={styles.cancelText}>{t.common.cancel}</Text>
               </Pressable>
             </ScrollView>
           </KeyboardAvoidingView>

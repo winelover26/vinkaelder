@@ -27,12 +27,25 @@ npx expo start
 
 Scan QR-koden med iPhonens kamera. Så åbner appen i Expo Go. Pc og telefon skal være på samme wifi.
 
+## Sprog
+
+Appen følger telefonens sprog og findes på dansk og engelsk. Alle andre sprog får engelsk. Valutaen følger telefonens region.
+
+Sådan tilføjes et sprog, fx tysk:
+
+1. Kopiér `src/i18n/en.ts` til `src/i18n/de.ts`, og oversæt teksterne. TypeScript melder fejl, hvis en tekst mangler.
+2. Tilføj `de` i `translations` i `src/i18n/index.ts`.
+3. Kopiér `languages/en.json` til `languages/de.json` (kameratilladelsen), og oversæt den.
+4. Tilføj `de` under `locales` og `supportedLocales` i `app.json`.
+
 ## Projektstruktur
 
 ```
 App.tsx                    Hovedskærm: nøgletal, faner, søgning og liste
 src/db.ts                  Database (SQLite): opret, hent, gem, slet
-src/types.ts               Datatyper og hjælpefunktioner til datoer og kroner
+src/types.ts               Datatyper og beregning af lager og værdi
+src/i18n/                  Sprogfiler og valg af sprog
+src/format.ts              Datoer og priser i telefonens format
 src/ai.ts                  Etiket-scanning (kalder en server, der skjuler API-nøglen)
 server/                    Scan-server (Cloudflare Worker), se server/README.md
 src/components/WineCard    Kort for en flaske

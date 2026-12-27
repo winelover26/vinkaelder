@@ -15,8 +15,10 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
+import { parsePrice, priceToText } from '../format';
+import { currencySymbol, t } from '../i18n';
 import { colors } from '../theme';
-import { WINE_TYPES, emptyWine, inStock, isValidDate, parseKr, priceToText, today, type Drink, type WineInput } from '../types';
+import { WINE_TYPES, emptyWine, inStock, isValidDate, today, type Drink, type WineInput } from '../types';
 import { DateField, Field, Stepper, fieldStyles } from './Fields';
 import { Stars } from './Stars';
 
@@ -72,12 +74,12 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
 
   async function scan() {
     if (!scanningEnabled) {
-      Alert.alert('Kommer snart', 'Etiket-scanning med AI sættes op i næste trin. Udfyld felterne selv indtil da.');
+      Alert.alert(t.scan.notReadyTitle, t.scan.notReadyText);
       return;
     }
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Kameraet er slået fra', 'Giv Vinkælder adgang til kameraet i Indstillinger for at scanne etiketter.');
+      Alert.alert(t.scan.noCameraTitle, t.scan.noCameraText);
       return;
     }
     const result = await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 1 });
@@ -85,11 +87,11 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
     if (!photo) return;
 
     setScanning(true);
-    setScanNote('Læser etiketten…');
+    setScanNote(t.scan.reading);
     try {
       const r = await scanLabel(await shrinkPhoto(photo));
       if (!r.name) {
-        setScanNote('Jeg kunne ikke læse en etiket. Prøv et skarpere billede, eller udfyld selv.');
+        setScanNote(t.scan.unreadable);
         return;
       }
       setW((prev) => ({
@@ -101,9 +103,9 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
         region: prev.region || r.region,
         type: r.type || prev.type,
       }));
-      setScanNote('✓ Udfyldt fra etiketten. Tjek felterne, og tilføj prisen.');
+      setScanNote(t.scan.done);
     } catch {
-      setScanNote('Scanningen mislykkedes. Udfyld felterne selv.');
+      setScanNote(t.scan.failed);
     } finally {
       setScanning(false);
     }
@@ -111,22 +113,22 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
 
   function save() {
     if (!w.name.trim()) {
-      Alert.alert('Mangler navn', 'Giv vinen et navn.');
+      Alert.alert(t.form.missingNameTitle, t.form.missingNameText);
       return;
     }
-    const dates = [...purchases.map((p) => ['Købt', p.bought] as const), ...drinks.map((d) => ['Drukket', d.drunk] as const)];
-    for (const [label, d] of dates) {
+    const dates = [...purchases.map((p) => p.bought), ...drinks.map((d) => d.drunk)];
+    for (const d of dates) {
       if (d && !isValidDate(d)) {
-        Alert.alert('Forkert dato', `${label}-datoen skal skrives som ÅÅÅÅ-MM-DD, f.eks. ${today()}.`);
+        Alert.alert(t.form.wrongDateTitle, t.form.wrongDateText(today()));
         return;
       }
     }
     const bottles = {
-      purchases: purchases.map((p) => ({ quantity: p.quantity, price: parseKr(p.priceText), bought: p.bought || null })),
+      purchases: purchases.map((p) => ({ quantity: p.quantity, price: parsePrice(p.priceText), bought: p.bought || null })),
       drinks,
     };
     if (inStock(bottles) < 0) {
-      Alert.alert('Antallet passer ikke', 'Du kan ikke have drukket flere flasker, end du har købt.');
+      Alert.alert(t.form.wrongCountTitle, t.form.wrongCountText);
       return;
     }
     onSave({
@@ -145,69 +147,69 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={10}><Text style={styles.headerBtn}>Annullér</Text></Pressable>
-          <Text style={styles.title}>{isEdit ? 'Redigér vin' : 'Ny vin'}</Text>
-          <Pressable onPress={save} hitSlop={10}><Text style={[styles.headerBtn, { fontWeight: '700' }]}>Gem</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={10}><Text style={styles.headerBtn}>{t.common.cancel}</Text></Pressable>
+          <Text style={styles.title}>{isEdit ? t.form.editWine : t.form.newWine}</Text>
+          <Pressable onPress={save} hitSlop={10}><Text style={[styles.headerBtn, { fontWeight: '700' }]}>{t.common.save}</Text></Pressable>
         </View>
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
             <Pressable style={styles.scanBtn} onPress={scan} disabled={scanning}>
               {scanning ? <ActivityIndicator color={colors.wine} /> : null}
-              <Text style={styles.scanText}>{scanning ? 'Læser etiketten…' : 'Scan etiket med kameraet'}</Text>
+              <Text style={styles.scanText}>{scanning ? t.scan.reading : t.form.scan}</Text>
             </Pressable>
             {scanNote && !scanning ? <Text style={styles.scanNote}>{scanNote}</Text> : null}
 
-            <Field label="Navn" value={w.name} onChange={(v) => set('name', v)} placeholder="F.eks. Barolo Cannubi" />
-            <Field label="Producent" value={w.producer} onChange={(v) => set('producer', v)} />
-            <Field label="Årgang" value={w.vintage} onChange={(v) => set('vintage', v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2019" />
+            <Field label={t.form.name} value={w.name} onChange={(v) => set('name', v)} placeholder={t.form.namePlaceholder} />
+            <Field label={t.form.producer} value={w.producer} onChange={(v) => set('producer', v)} />
+            <Field label={t.form.vintage} value={w.vintage} onChange={(v) => set('vintage', v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2019" />
 
-            <Text style={fieldStyles.label}>Type</Text>
+            <Text style={fieldStyles.label}>{t.form.type}</Text>
             <View style={styles.chips}>
-              {WINE_TYPES.map((t) => (
-                <Pressable key={t} onPress={() => set('type', t)} style={[styles.chip, w.type === t && styles.chipOn]}>
-                  <Text style={[styles.chipText, w.type === t && { color: '#fff' }]}>{t}</Text>
+              {WINE_TYPES.map((type) => (
+                <Pressable key={type} onPress={() => set('type', type)} style={[styles.chip, w.type === type && styles.chipOn]}>
+                  <Text style={[styles.chipText, w.type === type && { color: '#fff' }]}>{t.types[type]}</Text>
                 </Pressable>
               ))}
             </View>
 
-            <Field label="Drue" value={w.grape} onChange={(v) => set('grape', v)} />
-            <Field label="Land / region" value={w.region} onChange={(v) => set('region', v)} placeholder="Italien, Piemonte" />
+            <Field label={t.form.grape} value={w.grape} onChange={(v) => set('grape', v)} />
+            <Field label={t.form.region} value={w.region} onChange={(v) => set('region', v)} placeholder={t.form.regionPlaceholder} />
 
             {purchases.map((p, i) => (
               <View key={i} style={styles.group}>
                 <GroupHeader
-                  title={purchases.length > 1 ? `Køb ${i + 1}` : 'Køb'}
+                  title={purchases.length > 1 ? t.form.purchaseNumber(i + 1) : t.form.purchase}
                   onRemove={purchases.length > 1 ? () => setPurchases((list) => list.filter((_, n) => n !== i)) : undefined}
                 />
-                <Stepper label="Antal flasker" value={p.quantity} onChange={(quantity) => changePurchase(i, { quantity })} />
-                <Field label="Pris pr. flaske (kr.)" value={p.priceText} onChange={(priceText) => changePurchase(i, { priceText })} keyboardType="decimal-pad" placeholder="149" />
-                <DateField label="Købt" value={p.bought} onChange={(bought) => changePurchase(i, { bought })} />
+                <Stepper label={t.form.quantity} value={p.quantity} onChange={(quantity) => changePurchase(i, { quantity })} />
+                <Field label={t.form.price(currencySymbol)} value={p.priceText} onChange={(priceText) => changePurchase(i, { priceText })} keyboardType="decimal-pad" placeholder="149" />
+                <DateField label={t.form.bought} value={p.bought} onChange={(bought) => changePurchase(i, { bought })} />
               </View>
             ))}
             {isEdit && (
               <AddButton
-                text="+ Tilføj et køb"
+                text={t.form.addPurchase}
                 onPress={() => setPurchases((list) => [...list, { quantity: 1, priceText: list.at(-1)?.priceText ?? '', bought: today() }])}
               />
             )}
 
             {drinks.map((d, i) => (
               <View key={i} style={styles.group}>
-                <GroupHeader title="Drukket" onRemove={() => setDrinks((list) => list.filter((_, n) => n !== i))} />
-                <Stepper label="Antal flasker" value={d.quantity} onChange={(quantity) => changeDrink(i, { quantity })} />
-                <DateField label="Dato" value={d.drunk} onChange={(drunk) => changeDrink(i, { drunk })} />
+                <GroupHeader title={t.form.drunk} onRemove={() => setDrinks((list) => list.filter((_, n) => n !== i))} />
+                <Stepper label={t.form.quantity} value={d.quantity} onChange={(quantity) => changeDrink(i, { quantity })} />
+                <DateField label={t.form.date} value={d.drunk} onChange={(drunk) => changeDrink(i, { drunk })} />
               </View>
             ))}
-            <AddButton text="+ Tilføj drukne flasker" onPress={() => setDrinks((list) => [...list, { quantity: 1, drunk: today() }])} />
+            <AddButton text={t.form.addDrunk} onPress={() => setDrinks((list) => [...list, { quantity: 1, drunk: today() }])} />
 
-            <Text style={fieldStyles.label}>Stjerner</Text>
+            <Text style={fieldStyles.label}>{t.form.stars}</Text>
             <Stars value={w.rating} onChange={(v) => set('rating', v)} size={32} />
 
-            <Field label="Noter" value={w.notes} onChange={(v) => set('notes', v)} multiline placeholder="Smag, anledning, hvem du drak den med…" />
+            <Field label={t.form.notes} value={w.notes} onChange={(v) => set('notes', v)} multiline placeholder={t.form.notesPlaceholder} />
 
             <Pressable style={styles.saveBtn} onPress={save}>
-              <Text style={styles.saveText}>Gem vin</Text>
+              <Text style={styles.saveText}>{t.form.saveWine}</Text>
             </Pressable>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -220,7 +222,7 @@ function GroupHeader({ title, onRemove }: { title: string; onRemove?: () => void
   return (
     <View style={styles.groupHeader}>
       <Text style={styles.groupTitle}>{title}</Text>
-      {onRemove ? <Pressable onPress={onRemove} hitSlop={10}><Text style={styles.remove}>Fjern</Text></Pressable> : null}
+      {onRemove ? <Pressable onPress={onRemove} hitSlop={10}><Text style={styles.remove}>{t.common.remove}</Text></Pressable> : null}
     </View>
   );
 }

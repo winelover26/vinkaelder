@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { t } from '../i18n';
 import { colors } from '../theme';
 import { today } from '../types';
 
@@ -36,12 +37,12 @@ export function DateField({ label, value, onChange }: { label: string; value: st
           style={[fieldStyles.input, { flex: 1 }]}
           value={value ?? ''}
           onChangeText={(v) => onChange(v || null)}
-          placeholder="ÅÅÅÅ-MM-DD"
+          placeholder={t.common.datePlaceholder}
           placeholderTextColor="#b9a8ae"
           keyboardType="numbers-and-punctuation"
         />
-        <Pressable style={fieldStyles.smallBtn} onPress={() => onChange(today())}><Text style={fieldStyles.btnText}>I dag</Text></Pressable>
-        {value ? <Pressable style={fieldStyles.smallBtn} onPress={() => onChange(null)}><Text style={fieldStyles.btnText}>Ryd</Text></Pressable> : null}
+        <Pressable style={fieldStyles.smallBtn} onPress={() => onChange(today())}><Text style={fieldStyles.btnText}>{t.common.today}</Text></Pressable>
+        {value ? <Pressable style={fieldStyles.smallBtn} onPress={() => onChange(null)}><Text style={fieldStyles.btnText}>{t.common.clear}</Text></Pressable> : null}
       </View>
     </View>
   );
@@ -57,7 +58,7 @@ export function Stepper({ label, value, onChange, max = 999 }: { label: string; 
           style={[fieldStyles.stepBtn, value <= 1 && fieldStyles.off]}
           disabled={value <= 1}
           onPress={() => onChange(value - 1)}
-          accessibilityLabel="Én færre"
+          accessibilityLabel={t.common.oneLess}
         >
           <Text style={fieldStyles.stepText}>−</Text>
         </Pressable>
@@ -66,7 +67,7 @@ export function Stepper({ label, value, onChange, max = 999 }: { label: string; 
           style={[fieldStyles.stepBtn, value >= max && fieldStyles.off]}
           disabled={value >= max}
           onPress={() => onChange(value + 1)}
-          accessibilityLabel="Én mere"
+          accessibilityLabel={t.common.oneMore}
         >
           <Text style={fieldStyles.stepText}>+</Text>
         </Pressable>
