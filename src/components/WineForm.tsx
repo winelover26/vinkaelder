@@ -15,6 +15,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
+import { ensureScanConsent } from '../consent';
 import { parsePrice, priceToText } from '../format';
 import { currencySymbol, t } from '../i18n';
 import { colors } from '../theme';
@@ -77,6 +78,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert(t.scan.notReadyTitle, t.scan.notReadyText);
       return;
     }
+    if (!(await ensureScanConsent())) return;
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
       Alert.alert(t.scan.noCameraTitle, t.scan.noCameraText);

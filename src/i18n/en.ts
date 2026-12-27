@@ -104,6 +104,18 @@ export const en: Translation = {
     noCameraTitle: 'The camera is turned off',
     noCameraText: 'Give Min Vin access to the camera in Settings to scan labels.',
   },
+  privacy: {
+    title: 'Privacy',
+    consentTitle: 'Send the photo to AI?',
+    consentText: 'When you scan, the photo of the label is sent through our server to the AI service Claude by Anthropic, which may process it in the USA. Our server does not store the photo. Your saved wines, prices and notes stay on your phone.\n\nYou can withdraw your consent at any time under Insights.',
+    accept: 'Yes, send the photo',
+    decline: 'No, fill in myself',
+    readPolicy: 'Read the privacy policy',
+    withdraw: 'Withdraw consent',
+    statusOn: 'You have agreed that label photos are sent to the AI service Claude by Anthropic when you scan. Your saved wines stay on your phone.',
+    statusOff: 'No photos are sent. The app will ask you the next time you scan. Your saved wines stay on your phone.',
+    linkFailed: 'The page could not be opened',
+  },
   sheet: {
     buyTitle: 'Buy more',
     drinkTitle: 'Drink',

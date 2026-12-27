@@ -20,7 +20,7 @@ Oplysningerne kan indgå i din egen sikkerhedskopi af telefonen, fx i iCloud. De
 
 ## Når du scanner en etiket
 
-Scanning er frivillig. Du kan altid udfylde felterne selv. Når du tager et billede for at scanne en etiket, sker der dette:
+Scanning er frivillig, og appen beder om dit samtykke, før den sender det første billede. Du kan altid udfylde felterne selv. Når du tager et billede for at scanne en etiket, sker der dette:
 
 1. Appen laver en mindre kopi af billedet og sender den over en krypteret forbindelse til vores server sammen med appens sprog (fx "da").
 2. Serveren sender billedet videre til AI-tjenesten Claude fra Anthropic, som aflæser etiketten.
@@ -57,7 +57,7 @@ Vi sælger ikke dine oplysninger og deler dem ikke med andre end de nævnte leve
 
 ## Retsgrundlag
 
-- **Scanning af billedet:** Vi behandler billedet for at levere den funktion, du selv beder om (GDPR artikel 6, stk. 1, litra b). [Bekræft valget af retsgrundlag.]
+- **Scanning af billedet:** Vi behandler billedet på grundlag af dit samtykke (GDPR artikel 6, stk. 1, litra a). Du kan altid trække det tilbage i appen under Indsigt → Privatliv. Det ændrer ikke på lovligheden af de scanninger, du allerede har lavet.
 - **Tælling af scanninger:** Vi har en legitim interesse i at beskytte tjenesten mod misbrug (GDPR artikel 6, stk. 1, litra f).
 
 ## Sletning

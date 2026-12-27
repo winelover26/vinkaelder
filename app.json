@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "dk.winelover26.vinkaelder",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,

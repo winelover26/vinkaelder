@@ -9,6 +9,7 @@ import {
 } from './src/db';
 import { BottleSheet } from './src/components/BottleSheet';
 import { CameraIcon, TabIcon } from './src/components/Icons';
+import { PrivacyBox } from './src/components/PrivacyBox';
 import { WineCard } from './src/components/WineCard';
 import { WineForm } from './src/components/WineForm';
 import { formatDecimal, formatPrice } from './src/format';
@@ -243,6 +244,7 @@ function Cellar() {
               />
             </View>
           )}
+          ListFooterComponent={tab === 'indsigt' ? <PrivacyBox /> : undefined}
           ListEmptyComponent={tab === 'indsigt' ? (
             <View style={styles.stats}>
               <Stat value={String(stats.lager)} label={t.insights.inStock} />

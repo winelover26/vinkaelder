@@ -107,6 +107,18 @@ export const da = {
     noCameraTitle: 'Kameraet er slået fra',
     noCameraText: 'Giv Min Vin adgang til kameraet i Indstillinger for at scanne etiketter.',
   },
+  privacy: {
+    title: 'Privatliv',
+    consentTitle: 'Må billedet sendes til AI?',
+    consentText: 'Når du scanner, sendes billedet af etiketten via vores server til AI-tjenesten Claude fra Anthropic, som kan behandle det i USA. Vores server gemmer ikke billedet. Dine gemte vine, priser og noter bliver på telefonen.\n\nDu kan altid trække dit ja tilbage under Indsigt.',
+    accept: 'Ja, send billedet',
+    decline: 'Nej, udfyld selv',
+    readPolicy: 'Læs privatlivspolitikken',
+    withdraw: 'Træk samtykke tilbage',
+    statusOn: 'Du har sagt ja til, at billeder af etiketter sendes til AI-tjenesten Claude fra Anthropic, når du scanner. Dine gemte vine bliver på telefonen.',
+    statusOff: 'Der sendes ingen billeder. Appen spørger dig, næste gang du scanner. Dine gemte vine bliver på telefonen.',
+    linkFailed: 'Siden kunne ikke åbnes',
+  },
   sheet: {
     buyTitle: 'Køb flere',
     drinkTitle: 'Drik',
