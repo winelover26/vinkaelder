@@ -166,7 +166,7 @@ function Cellar() {
           <>
             <View style={styles.hero}>
               <Text style={styles.h1}>Min vinkælder</Text>
-              <Text style={styles.lead}>Hold styr på dine flasker: hvad du har, hvad det kostede, og hvad der var godt.</Text>
+              <Text style={styles.lead}>Til dig, der husker smagen, men ikke navnet</Text>
               <View style={styles.heroBtns}>
                 <Pressable style={styles.scanBtn} onPress={() => openNew(true)}>
                   <Text style={styles.scanText}>Scan etiket</Text>
