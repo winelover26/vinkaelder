@@ -1,12 +1,13 @@
+/** Farverne følger logoet: oxblod og creme på en varm, lys baggrund. */
 export const colors = {
-  wine: '#5c0f26',
-  blush: '#e9c7d1',
-  accent: '#c42f5c',
-  gold: '#e3b23c',
-  bg: '#fbf8f7',
+  wine: '#4A2328',
+  blush: '#ead8d6',
+  cream: '#E9D7B5',
+  star: '#9a6f12',
+  bg: '#f7f3ef',
   card: '#ffffff',
-  ink: '#22141a',
-  mute: '#76626a',
-  line: '#eadde1',
-  soft: '#f6e6eb',
+  ink: '#1a1515',
+  mute: '#6b605d',
+  line: '#e7dfd9',
+  soft: '#f1e9e2',
 };

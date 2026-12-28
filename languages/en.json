@@ -1,6 +1,6 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Vinkælder uses the camera to take a photo of the wine label, so the name and vintage can be filled in automatically.",
-    "NSPhotoLibraryUsageDescription": "Vinkælder uses your photos so you can choose a picture of a wine label."
+    "NSCameraUsageDescription": "Min Vin uses the camera to take a photo of the wine label. The photo is sent to an AI service, which fills in the name and vintage for you.",
+    "NSPhotoLibraryUsageDescription": "Min Vin uses your photos so you can choose a picture of a wine label."
   }
 }

@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   wine: { fontSize: 17, fontWeight: '600', color: colors.ink },
   sum: { backgroundColor: colors.soft, borderRadius: 10, padding: 12, color: colors.ink, fontSize: 15 },
   label: { fontSize: 14, fontWeight: '600', color: colors.mute },
-  saveBtn: { backgroundColor: colors.accent, borderRadius: 12, minHeight: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  saveBtn: { backgroundColor: colors.wine, borderRadius: 12, minHeight: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   saveText: { color: '#fff', fontSize: 17, fontWeight: '700' },
   cancelBtn: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   cancelText: { color: colors.mute, fontSize: 16, fontWeight: '600' },

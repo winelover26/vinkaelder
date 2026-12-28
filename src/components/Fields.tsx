@@ -20,7 +20,7 @@ export function Field(props: {
         value={props.value}
         onChangeText={props.onChange}
         placeholder={props.placeholder}
-        placeholderTextColor="#b9a8ae"
+        placeholderTextColor="#a3958f"
         keyboardType={props.keyboardType ?? 'default'}
         multiline={props.multiline}
       />
@@ -38,7 +38,7 @@ export function DateField({ label, value, onChange }: { label: string; value: st
           value={value ?? ''}
           onChangeText={(v) => onChange(v || null)}
           placeholder={t.common.datePlaceholder}
-          placeholderTextColor="#b9a8ae"
+          placeholderTextColor="#a3958f"
           keyboardType="numbers-and-punctuation"
         />
         <Pressable style={fieldStyles.smallBtn} onPress={() => onChange(today())}><Text style={fieldStyles.btnText}>{t.common.today}</Text></Pressable>

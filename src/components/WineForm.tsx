@@ -15,6 +15,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
+import { ensureScanConsent } from '../consent';
 import { parsePrice, priceToText } from '../format';
 import { currencySymbol, t } from '../i18n';
 import { colors } from '../theme';
@@ -77,6 +78,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert(t.scan.notReadyTitle, t.scan.notReadyText);
       return;
     }
+    if (!(await ensureScanConsent())) return;
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
       Alert.alert(t.scan.noCameraTitle, t.scan.noCameraText);
@@ -252,11 +254,11 @@ const styles = StyleSheet.create({
     gap: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.gold,
+    backgroundColor: colors.cream,
     borderRadius: 12,
     minHeight: 52,
   },
-  scanText: { fontSize: 16, fontWeight: '700', color: '#2a1408' },
+  scanText: { fontSize: 16, fontWeight: '700', color: colors.wine },
   scanNote: { backgroundColor: colors.soft, borderRadius: 10, padding: 10, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 20, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center', backgroundColor: colors.soft },
@@ -265,7 +267,7 @@ const styles = StyleSheet.create({
   group: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, gap: 10 },
   groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   groupTitle: { fontSize: 16, fontWeight: '700', color: colors.wine },
-  remove: { fontSize: 14, fontWeight: '600', color: colors.accent },
-  saveBtn: { backgroundColor: colors.accent, borderRadius: 12, minHeight: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  remove: { fontSize: 14, fontWeight: '600', color: colors.wine },
+  saveBtn: { backgroundColor: colors.wine, borderRadius: 12, minHeight: 52, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   saveText: { color: '#fff', fontSize: 17, fontWeight: '700' },
 });
