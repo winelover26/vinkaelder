@@ -19,8 +19,14 @@ const storage = {
   removeItem: (key: string) => { Storage.removeItemSync(key); },
 };
 
-/** Er serveren ikke sat op, virker appen som før, uden login. */
-export const supabase = URL_BASE && KEY
+/**
+ * Login er skjult, indtil Apple, Google og mail er sat op i Supabase (se supabase/README.md).
+ * Sæt til true for at vise det igen. Vinene på telefonen kommer med ved første login.
+ */
+const LOGIN_ENABLED: boolean = false;
+
+/** Er login slået fra, eller serveren ikke sat op, virker appen kun på telefonen. */
+export const supabase = LOGIN_ENABLED && URL_BASE && KEY
   ? createClient(URL_BASE, KEY, {
       auth: { storage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
     })

@@ -12,7 +12,7 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 - Flere flasker af samme vin: "Køb flere" lægger nye flasker oven i, med egen pris og dato
 - "Drik" trækker flasker fra lageret, og du giver stjerner
 - Alle data gemmes **lokalt på telefonen** (SQLite), så appen virker uden net og uden login
-- **Frivilligt login** med Apple, Google eller en kode på mail: vinene gemmes på kontoen og kan hentes på en ny telefon
+- **Frivilligt login** (skjult indtil videre, slås til med `LOGIN_ENABLED` i `src/cloud.ts`) med Apple, Google eller en kode på mail: vinene gemmes på kontoen og kan hentes på en ny telefon
 - Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
 - **Etiket-scanning med AI** (kræver scan-serveren i `supabase/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
 
@@ -64,5 +64,5 @@ src/components/Stars       Stjernevurdering
 
 - [x] Version 1: lokal vinliste med stjerner, priser og datoer
 - [x] Version 2: AI-scanning af etiketter via en lille server
-- [x] Login og vine gemt på kontoen (se opsætning i supabase/README.md)
+- [ ] Login og vine gemt på kontoen: bygget, men skjult, til det er sat op (se opsætning i supabase/README.md)
 - [ ] Version 3: app-ikon, skærmbilleder og udgivelse på App Store
