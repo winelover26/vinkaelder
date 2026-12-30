@@ -9,7 +9,6 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "usesAppleSignIn": true,
       "bundleIdentifier": "dk.winelover26.vinkaelder",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -88,7 +87,7 @@
         }
       ],
       "expo-web-browser",
-      "expo-apple-authentication"
+      "./plugins/withoutAppleSignIn"
     ],
     "locales": {
       "da": "./languages/da.json",

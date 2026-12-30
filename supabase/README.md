@@ -31,7 +31,7 @@ npx.cmd supabase functions deploy save-wine --use-api
 
 ## Login
 
-Login er skjult i appen, indtil trinnene herunder er klaret. Sæt derefter `LOGIN_ENABLED` til `true` i `src/cloud.ts`, og byg en ny version. Afsnittene om konto og login skal også tilbage i privatlivspolitikken. De ligger i commit `c6cc3dd`.
+Login er skjult i appen, indtil trinnene herunder er klaret. Sæt derefter `LOGIN_ENABLED` til `true` i `src/cloud.ts`, sæt `"usesAppleSignIn": true` under `ios` og fjern `"./plugins/withoutAppleSignIn"` under `plugins` i `app.json`, og byg en ny version. Afsnittene om konto og login skal også tilbage i privatlivspolitikken. De ligger i commit `c6cc3dd`.
 
 Tabellen `wines` oprettes af `db push`. Resten sættes op i [Supabase](https://supabase.com/dashboard):
 
