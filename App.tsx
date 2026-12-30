@@ -15,6 +15,7 @@ import { PrivacyBox } from './src/components/PrivacyBox';
 import { WineCard } from './src/components/WineCard';
 import { WineForm } from './src/components/WineForm';
 import { supabase } from './src/cloud';
+import { countrySearchText } from './src/countries';
 import { formatDecimal, formatPrice } from './src/format';
 import { t } from './src/i18n';
 import { colors } from './src/theme';
@@ -102,7 +103,7 @@ function Cellar() {
     const q = query.trim().toLowerCase();
     return wines
       .filter((w) => count(w) > 0 && (!activeType || w.type === activeType))
-      .filter((w) => !q || [w.name, w.producer, w.grape, w.region, t.types[w.type], w.vintage, w.notes].join(' ').toLowerCase().includes(q))
+      .filter((w) => !q || [w.name, w.producer, w.grape, w.region, countrySearchText(w.country), t.types[w.type], w.vintage, w.notes].join(' ').toLowerCase().includes(q))
       .sort((a, b) => (tab === 'kælder'
         ? lastBought(b).localeCompare(lastBought(a))
         : lastDrunk(b).localeCompare(lastDrunk(a))));

@@ -13,7 +13,7 @@ showmeskive@gmail.com
 
 ## What stays on your phone
 
-The wines you save are stored in a database on your phone: name, producer, vintage, type, grape, region, number of bottles, prices, dates, stars and notes. We do not receive this information, except for facts about the wines you scan (see [The shared wine database](#the-shared-wine-database)).
+The wines you save are stored in a database on your phone: name, producer, vintage, type, grape, country, region, number of bottles, prices, dates, stars and notes. We do not receive this information, except for facts about the wines you scan (see [The shared wine database](#the-shared-wine-database)).
 
 It may be included in your own backup of the phone, for example in iCloud. You control that in your phone's settings.
 
@@ -23,7 +23,7 @@ Scanning is optional, and the app asks for your consent before it sends the firs
 
 1. The app makes a smaller copy of the photo and sends it over an encrypted connection to our server, together with the app's language (for example "en").
 2. The server passes the photo on to the AI service Claude by Anthropic, which reads the label.
-3. The answer (name, producer, vintage, type, grape and region) is sent back to the app.
+3. The answer (name, producer, vintage, type, grape, country and region) is sent back to the app.
 
 Our server does not store the photo. The answer is only stored if you save the wine, as described below. Your saved wines, prices and notes are not sent to the AI service.
 
@@ -33,9 +33,9 @@ The app may keep temporary copies of the photo on your phone. They are removed a
 
 ### The shared wine database
 
-When you save a wine you have scanned, the app sends the wine's name, producer, vintage, type, grape and region, together with the app's language, to our server, as the fields look when you save. The information is added to a shared wine database, so the app can later recognise the wine without using AI.
+When you save a wine you have scanned, the app sends the wine's name, producer, vintage, type, grape, country and region, together with the app's language, to our server, as the fields look when you save. The information is added to a shared wine database, so the app can later recognise the wine without using AI.
 
-We store the date and how many times the wine has been confirmed, but not who scanned it. Price, quantity, stars and notes are not included. Please do not write private information in the six fields. Because the information is not linked to you, we cannot find and delete it for an individual user.
+We store the date and how many times the wine has been confirmed, but not who scanned it. Price, quantity, stars and notes are not included. Please do not write private information in the seven fields. Because the information is not linked to you, we cannot find and delete it for an individual user.
 
 ### IP address
 

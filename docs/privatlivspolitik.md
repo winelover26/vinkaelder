@@ -13,7 +13,7 @@ showmeskive@gmail.com
 
 ## Det, der bliver på din telefon
 
-De vine, du gemmer, ligger i en database på din telefon: navn, producent, årgang, type, drue, område, antal flasker, priser, datoer, stjerner og noter. Vi modtager ikke disse oplysninger, bortset fra fakta om de vine, du scanner (se [Den fælles vindatabase](#den-fælles-vindatabase)).
+De vine, du gemmer, ligger i en database på din telefon: navn, producent, årgang, type, drue, land, område, antal flasker, priser, datoer, stjerner og noter. Vi modtager ikke disse oplysninger, bortset fra fakta om de vine, du scanner (se [Den fælles vindatabase](#den-fælles-vindatabase)).
 
 Oplysningerne kan indgå i din egen sikkerhedskopi af telefonen, fx i iCloud. Den styrer du i telefonens indstillinger.
 
@@ -23,7 +23,7 @@ Scanning er frivillig, og appen beder om dit samtykke, før den sender det førs
 
 1. Appen laver en mindre kopi af billedet og sender den over en krypteret forbindelse til vores server sammen med appens sprog (fx "da").
 2. Serveren sender billedet videre til AI-tjenesten Claude fra Anthropic, som aflæser etiketten.
-3. Svaret (navn, producent, årgang, type, drue og område) sendes tilbage til appen.
+3. Svaret (navn, producent, årgang, type, drue, land og område) sendes tilbage til appen.
 
 Vores server gemmer ikke billedet. Svaret gemmes kun, hvis du selv gemmer vinen, som beskrevet herunder. Dine gemte vine, priser og noter bliver ikke sendt til AI-tjenesten.
 
@@ -33,9 +33,9 @@ Appen kan have midlertidige kopier af billedet liggende på telefonen. De forsvi
 
 ### Den fælles vindatabase
 
-Når du gemmer en vin, du har scannet, sender appen vinens navn, producent, årgang, type, drue og område samt appens sprog til vores server, sådan som felterne ser ud, når du gemmer. Oplysningerne lægges i en fælles vindatabase, så appen senere kan genkende vinen uden at bruge AI.
+Når du gemmer en vin, du har scannet, sender appen vinens navn, producent, årgang, type, drue, land og område samt appens sprog til vores server, sådan som felterne ser ud, når du gemmer. Oplysningerne lægges i en fælles vindatabase, så appen senere kan genkende vinen uden at bruge AI.
 
-Vi gemmer datoen og hvor mange gange vinen er bekræftet, men ikke hvem der har scannet den. Pris, antal, stjerner og noter kommer ikke med. Skriv derfor ikke private oplysninger i de seks felter. Fordi oplysningerne ikke er knyttet til dig, kan vi ikke finde og slette dem for den enkelte bruger.
+Vi gemmer datoen og hvor mange gange vinen er bekræftet, men ikke hvem der har scannet den. Pris, antal, stjerner og noter kommer ikke med. Skriv derfor ikke private oplysninger i de syv felter. Fordi oplysningerne ikke er knyttet til dig, kan vi ikke finde og slette dem for den enkelte bruger.
 
 ### IP-adresse
 

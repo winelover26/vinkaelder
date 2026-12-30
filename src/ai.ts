@@ -1,3 +1,4 @@
+import { cleanCountry, splitRegion, type CountryCode } from './countries';
 import { language } from './i18n';
 import type { WineType } from './types';
 import { WINE_TYPES } from './types';
@@ -21,6 +22,7 @@ export type LabelResult = {
   vintage: string;
   type: WineType | '';
   grape: string;
+  country: CountryCode | '';
   region: string;
 };
 
@@ -34,13 +36,14 @@ export async function scanLabel(base64Jpeg: string): Promise<LabelResult> {
       // x-region sørger for, at billedet behandles på serveren i Frankfurt.
       ...(SUPABASE_KEY ? { apikey: SUPABASE_KEY, 'x-region': 'eu-central-1' } : {}),
     },
-    body: JSON.stringify({ image: base64Jpeg, language }),
+    body: JSON.stringify({ image: base64Jpeg, language, splitCountry: true }),
   });
   if (!res.ok) throw new Error(`Serveren svarede ${res.status}`);
 
   const data = await res.json();
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const type = str(data.type) as WineType;
+  const country = cleanCountry(data.country);
 
   return {
     name: str(data.name),
@@ -48,6 +51,7 @@ export async function scanLabel(base64Jpeg: string): Promise<LabelResult> {
     vintage: str(data.vintage).replace(/\D/g, '').slice(0, 4),
     type: WINE_TYPES.includes(type) ? type : '',
     grape: str(data.grape),
-    region: str(data.region),
+    // Mangler landekoden, findes landet ud fra området, hvis det kan.
+    ...(country ? { country, region: str(data.region) } : splitRegion(str(data.region))),
   };
 }

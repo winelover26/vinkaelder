@@ -1,10 +1,11 @@
 import { getLocales } from 'expo-localization';
+import { countryNameIn, type CountryCode } from '../countries';
 import { da, type Translation } from './da';
 import { en } from './en';
 
 /**
  * Sprog i appen. Nyt sprog: lav en fil som en.ts, tilføj den her,
- * og tilføj sproget i app.json og mappen languages/ (se README).
+ * tilføj landenes navne i countries.ts, og tilføj sproget i app.json og mappen languages/ (se README).
  */
 const translations: Record<string, Translation> = { da, en };
 const FALLBACK = 'en';
@@ -16,6 +17,9 @@ export const language =
   locales.map((l) => l.languageCode ?? '').find((code) => translations[code]) ?? FALLBACK;
 
 export const t = translations[language];
+
+/** Landets navn på appens sprog. Tom, når landet er ukendt. */
+export const countryName = (code: CountryCode | '') => countryNameIn(language, code);
 
 // Valuta og komma følger telefonens region, så en dansker med engelsk telefon stadig ser kroner.
 const device = locales[0];

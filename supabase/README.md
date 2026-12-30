@@ -8,7 +8,7 @@ Funktionen `scan` tager imod et foto af en vinetiket, spørger Claude og sender 
 
 ## Fælles vindatabase
 
-Når en bruger gemmer en scannet vin, sender appen navn, producent, årgang, type, drue og område til funktionen `save-wine`, som lægger dem i tabellen `wine_catalog`. Hver årgang og hver forskellig udgave får sin egen række, og `confirmations` tæller, hvor mange gange den er bekræftet. Der gemmes aldrig, hvem der har scannet vinen. Se den i Supabase under **Table Editor → wine_catalog**.
+Når en bruger gemmer en scannet vin, sender appen navn, producent, årgang, type, drue, land og område til funktionen `save-wine`, som lægger dem i tabellen `wine_catalog`. Hver årgang og hver forskellig udgave får sin egen række, og `confirmations` tæller, hvor mange gange den er bekræftet. Der gemmes aldrig, hvem der har scannet vinen. Se den i Supabase under **Table Editor → wine_catalog**.
 
 Appen slår endnu ikke op i databasen. Næste trin er at genkende vinen på stregkoden, før AI bruges.
 

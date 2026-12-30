@@ -14,7 +14,7 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 - Alle data gemmes **lokalt på telefonen** (SQLite), så appen virker uden net og uden login
 - **Frivilligt login** (skjult indtil videre, slås til med `LOGIN_ENABLED` i `src/cloud.ts`) med Apple, Google eller en kode på mail: vinene gemmes på kontoen og kan hentes på en ny telefon
 - Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
-- **Etiket-scanning med AI** (kræver scan-serveren i `supabase/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
+- **Etiket-scanning med AI** (kræver scan-serveren i `supabase/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue, land og område automatisk
 
 ## Kom i gang (Windows)
 
@@ -51,6 +51,7 @@ src/sync.ts                Synkronisering: den nyeste udgave af en vin vinder
 src/useAccount.ts          Hvem er logget ind, og hvornår der synkroniseres
 src/i18n/                  Sprogfiler og valg af sprog
 src/format.ts              Datoer og priser i telefonens format
+src/countries.ts           Vinlande med koder, og opdeling af "område, land"
 src/catalog.ts             Sender fakta om scannede vine til den fælles vindatabase
 src/ai.ts                  Etiket-scanning (kalder en server, der skjuler API-nøglen)
 supabase/                  Scan-server og database (Supabase, Frankfurt), se supabase/README.md

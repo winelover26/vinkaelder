@@ -16,6 +16,16 @@ async function hashIp(ip: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Appens første versioner sender "Piemonte, Italien" i ét felt. Landet tages ud, hvis det står sidst. */
+function splitLast(region: string, language: string): { country: string; region: string } {
+  const parts = region.split(/\s*,\s*/);
+  const last = parts.at(-1)?.toLowerCase();
+  const names = new Intl.DisplayNames([language], { type: 'region', fallback: 'none' });
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const country = last && letters.flatMap((a) => letters.map((b) => a + b)).find((code) => names.of(code)?.toLowerCase() === last);
+  return country ? { country, region: parts.slice(0, -1).join(', ') } : { country: '', region };
+}
+
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export default {
@@ -38,13 +48,21 @@ export default {
       p_vintage: text('vintage'),
       p_type: text('type'),
       p_grape: text('grape'),
+      p_country: text('country'),
       p_region: text('region'),
     };
     if (!wine.p_name || !/^[a-z]{2}$/.test(wine.p_language) || !TYPES.includes(wine.p_type)) {
       return fail(400, 'Navn, type eller sprog mangler');
     }
     if (!/^(\d{4})?$/.test(wine.p_vintage)) return fail(400, 'Årgangen skal have fire cifre');
+    if (!/^([A-Z]{2})?$/.test(wine.p_country)) return fail(400, 'Landet skal være en kode med to bogstaver');
     if (Object.values(wine).some((value) => value.length > MAX_LENGTH)) return fail(400, 'En tekst er for lang');
+
+    if (body?.country === undefined) {
+      const place = splitLast(wine.p_region, wine.p_language);
+      wine.p_country = place.country;
+      wine.p_region = place.region;
+    }
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'ukendt';
     const { data: saved, error } = await ctx.supabaseAdmin.rpc('confirm_wine', { p_key: await hashIp(ip), ...wine });

@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { cleanCountry, splitRegion } from './countries';
 import { insertWine, locked, readWines, replaceWine, write } from './db';
 import { WINE_TYPES, type Drink, type Purchase, type Wine, type WineInput, type WineType } from './types';
 
@@ -119,13 +120,15 @@ function cleanWine(data: Partial<Record<keyof WineInput | 'createdAt', unknown>>
   const bottles = (v: unknown) =>
     (Array.isArray(v) ? (v as Record<string, unknown>[]) : []).filter((b) => Number.isInteger(b?.quantity) && Number(b.quantity) > 0);
   const rating = Number(data.rating);
+  // Vine fra ældre versioner har land og område i samme felt.
+  const place = data.country == null ? splitRegion(str(data.region)) : { country: cleanCountry(data.country), region: str(data.region) };
   return {
     name: str(data.name),
     producer: str(data.producer),
     vintage: str(data.vintage),
     type: WINE_TYPES.includes(data.type as WineType) ? (data.type as WineType) : 'Andet',
     grape: str(data.grape),
-    region: str(data.region),
+    ...place,
     rating: rating >= 0 && rating <= 5 ? Math.round(rating) : 0,
     notes: str(data.notes),
     createdAt: str(data.createdAt) || new Date().toISOString(),

@@ -1,3 +1,5 @@
+import type { CountryCode } from './countries';
+
 /** Gemmes i databasen på dansk. Det viste navn kommer fra sprogfilerne (t.types). */
 export type WineType = 'Rød' | 'Hvid' | 'Rosé' | 'Mousserende' | 'Dessert' | 'Andet';
 
@@ -32,7 +34,8 @@ export type Wine = {
   vintage: string;
   type: WineType;
   grape: string;
-  region: string;
+  country: CountryCode | ''; // landekode, tom = ukendt
+  region: string; // område uden land
   purchases: Purchase[]; // ældste først
   drinks: Drink[]; // ældste først
   rating: number; // 0-5, 0 = ingen vurdering
@@ -48,6 +51,7 @@ export const emptyWine = (): WineInput => ({
   vintage: '',
   type: 'Rød',
   grape: '',
+  country: '',
   region: '',
   purchases: [{ quantity: 1, price: null, bought: today() }],
   drinks: [],

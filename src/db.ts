@@ -1,8 +1,9 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { splitRegion } from './countries';
 import type { Drink, Purchase, Wine, WineInput } from './types';
 
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 /**
  * Alle opslag kører ét ad gangen. Synkroniseringen kan være i gang, mens brugeren gemmer,
@@ -98,6 +99,18 @@ async function migrate(db: SQLiteDatabase) {
       }
       await db.execAsync('CREATE UNIQUE INDEX wines_uuid ON wines(uuid);');
     }
+    if (version < 4) {
+      // Før stod land og område i samme felt, fx "Piemonte, Italien". Nu har landet sit eget.
+      // Kan landet hverken læses eller findes ud fra området, bliver det tomt.
+      await db.execAsync("ALTER TABLE wines ADD COLUMN country TEXT NOT NULL DEFAULT '';");
+      const rows = await db.getAllAsync<{ id: number; region: string }>('SELECT id, region FROM wines');
+      for (const { id, region: text } of rows) {
+        const { country, region } = splitRegion(text);
+        if (!country) continue;
+        await db.runAsync('UPDATE wines SET country = ?, region = ? WHERE id = ?', country, region, id);
+        await touch(db, id);
+      }
+    }
     await db.execAsync(`PRAGMA user_version = ${DB_VERSION}`);
   });
 }
@@ -107,7 +120,7 @@ export const getWines = (db: SQLiteDatabase) => locked(() => readWines(db));
 /** Kun til brug inde i locked/write. */
 export async function readWines(db: SQLiteDatabase): Promise<Wine[]> {
   const rows = await db.getAllAsync<Omit<Wine, 'purchases' | 'drinks'>>(
-    'SELECT id, uuid, name, producer, vintage, type, grape, region, rating, notes, createdAt FROM wines',
+    'SELECT id, uuid, name, producer, vintage, type, grape, country, region, rating, notes, createdAt FROM wines',
   );
   const wines = new Map<number, Wine>(rows.map((r) => [r.id, { ...r, purchases: [], drinks: [] }]));
 
@@ -152,9 +165,9 @@ export async function insertWine(
   db: SQLiteDatabase, w: WineInput, meta: { uuid: string; createdAt: string; updatedAt: string; dirty: 0 | 1; id?: number },
 ) {
   const res = await db.runAsync(
-    `INSERT INTO wines (id, uuid, name, producer, vintage, type, grape, region, rating, notes, createdAt, updatedAt, dirty)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    meta.id ?? null, meta.uuid, w.name, w.producer, w.vintage, w.type, w.grape, w.region, w.rating, w.notes,
+    `INSERT INTO wines (id, uuid, name, producer, vintage, type, grape, country, region, rating, notes, createdAt, updatedAt, dirty)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    meta.id ?? null, meta.uuid, w.name, w.producer, w.vintage, w.type, w.grape, w.country, w.region, w.rating, w.notes,
     meta.createdAt, meta.updatedAt, meta.dirty,
   );
   await addBottles(db, res.lastInsertRowId, w);
@@ -168,9 +181,9 @@ export const addWine = (db: SQLiteDatabase, w: WineInput) => write(db, () => ins
 /** Overskriver felter og flasker. Returnerer false, hvis vinen ikke findes. Kun til brug inde i write. */
 export async function replaceWine(db: SQLiteDatabase, id: number, w: WineInput): Promise<boolean> {
   const res = await db.runAsync(
-    `UPDATE wines SET name = ?, producer = ?, vintage = ?, type = ?, grape = ?, region = ?, rating = ?, notes = ?
+    `UPDATE wines SET name = ?, producer = ?, vintage = ?, type = ?, grape = ?, country = ?, region = ?, rating = ?, notes = ?
      WHERE id = ?`,
-    w.name, w.producer, w.vintage, w.type, w.grape, w.region, w.rating, w.notes, id,
+    w.name, w.producer, w.vintage, w.type, w.grape, w.country, w.region, w.rating, w.notes, id,
   );
   if (res.changes === 0) return false;
   await db.runAsync('DELETE FROM purchases WHERE wineId = ?', id);

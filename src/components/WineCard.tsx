@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDate, formatPrice } from '../format';
-import { t } from '../i18n';
+import { countryName, t } from '../i18n';
 import { colors } from '../theme';
 import {
   TYPE_COLORS, averagePrice, bottlesDrunk, inStock, lastBought, lastDrunk, type Wine,
@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function WineCard({ wine: w, onEdit, onBuy, onDrink, onDelete }: Props) {
-  const meta = [w.producer, w.grape, w.region].filter(Boolean).join(' · ');
+  const meta = [w.producer, w.grape, w.region, countryName(w.country)].filter(Boolean).join(' · ');
   const stock = inStock(w);
   const drunk = bottlesDrunk(w);
   const price = averagePrice(w);

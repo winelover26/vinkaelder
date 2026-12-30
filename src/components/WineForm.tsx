@@ -17,10 +17,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
 import { shareScannedWine } from '../catalog';
 import { ensureScanConsent } from '../consent';
+import { splitRegion } from '../countries';
 import { parsePrice, priceToText } from '../format';
 import { currencySymbol, t } from '../i18n';
 import { colors } from '../theme';
 import { WINE_TYPES, emptyWine, inStock, isValidDate, today, type Drink, type WineInput } from '../types';
+import { CountryField } from './CountryField';
 import { DateField, Field, Stepper, fieldStyles } from './Fields';
 import { Stars } from './Stars';
 
@@ -105,6 +107,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
         producer: prev.producer || r.producer,
         vintage: prev.vintage || r.vintage,
         grape: prev.grape || r.grape,
+        country: prev.country || r.country,
         region: prev.region || r.region,
         type: r.type || prev.type,
       }));
@@ -143,7 +146,8 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       producer: w.producer.trim(),
       vintage: w.vintage.trim(),
       grape: w.grape.trim(),
-      region: w.region.trim(),
+      // Mangler landet, findes det ud fra området, fx "Piemonte, Italien" eller "Barolo".
+      ...(w.country ? { region: w.region.trim() } : splitRegion(w.region)),
       notes: w.notes.trim(),
       ...bottles,
     };
@@ -185,6 +189,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
             </View>
 
             <Field label={t.form.grape} value={w.grape} onChange={(v) => set('grape', v)} />
+            <CountryField value={w.country} onChange={(v) => set('country', v)} />
             <Field label={t.form.region} value={w.region} onChange={(v) => set('region', v)} placeholder={t.form.regionPlaceholder} />
 
             {purchases.map((p, i) => (
