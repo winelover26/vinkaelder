@@ -1,5 +1,5 @@
 import type { CountryCode } from './countries';
-import { bottlesDrunk, inStock, wineKey, type Wine } from './types';
+import { WINE_TYPES, bottlesDrunk, inStock, wineKey, type Wine, type WineType } from './types';
 
 export type StatFilter = 'stock' | 'drunk' | 'all';
 
@@ -40,4 +40,17 @@ export function bottlesByCountry(wines: Wine[], filter: StatFilter): CountryStat
       regions: [...regions.values()].sort((a, b) => order(a, b, a.region, b.region)),
     }))
     .sort((a, b) => order(a, b, a.country, b.country));
+}
+
+/** Flasker pr. vintype i fanen og de vine, der passer. En valgt type uden flasker i fanen springes over. */
+export function filterByType(wines: Wine[], stat: StatFilter, type: WineType | null) {
+  const inTab = wines.filter((w) => bottleCount(w, stat) > 0);
+  const activeType = inTab.some((w) => w.type === type) ? type : null;
+  return {
+    activeType,
+    types: WINE_TYPES
+      .map((t) => ({ type: t, bottles: inTab.reduce((sum, w) => sum + (w.type === t ? bottleCount(w, stat) : 0), 0) }))
+      .filter((t) => t.bottles > 0),
+    matching: inTab.filter((w) => !activeType || w.type === activeType),
+  };
 }

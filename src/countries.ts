@@ -117,6 +117,10 @@ export function countryNameIn(language: string, code: CountryCode | ''): string 
   return code ? NAMES[code][language === 'da' ? 0 : 1] : '';
 }
 
+/** Landets flag som emoji. Et flag er landekoden skrevet med særlige bogstaver, så det fylder ingenting i appen. */
+export const countryFlag = (code: CountryCode | '') =>
+  String.fromCodePoint(...[...code].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
+
 /** Landets navn på alle appens sprog, så man kan søge på både "Italien" og "Italy". */
 export const countrySearchText = (code: CountryCode | '') => (code ? NAMES[code].join(' ') : '');
 

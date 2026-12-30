@@ -1,5 +1,5 @@
 import { getLocales } from 'expo-localization';
-import { countryNameIn, type CountryCode } from '../countries';
+import { countryFlag, countryNameIn, type CountryCode } from '../countries';
 import { da, type Translation } from './da';
 import { en } from './en';
 
@@ -20,6 +20,9 @@ export const t = translations[language];
 
 /** Landets navn på appens sprog. Tom, når landet er ukendt. */
 export const countryName = (code: CountryCode | '') => countryNameIn(language, code);
+
+/** Fx "🇮🇹 Italien" */
+export const countryLabel = (code: CountryCode | '') => (code ? `${countryFlag(code)} ${countryName(code)}` : '');
 
 // Valuta og komma følger telefonens region, så en dansker med engelsk telefon stadig ser kroner.
 const device = locales[0];

@@ -83,15 +83,17 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert(t.scan.notReadyTitle, t.scan.notReadyText);
       return;
     }
-    if (!(await ensureScanConsent())) return;
+    const fillInYourself = () => setScanNote(isEdit ? '' : t.scan.fillIn);
+    if (!(await ensureScanConsent())) return fillInYourself();
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
+      fillInYourself();
       Alert.alert(t.scan.noCameraTitle, t.scan.noCameraText);
       return;
     }
     const result = await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 1 });
     const photo = result.canceled ? null : result.assets[0];
-    if (!photo) return;
+    if (!photo) return fillInYourself();
 
     setScanning(true);
     setScanNote(t.scan.reading);

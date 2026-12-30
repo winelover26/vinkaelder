@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
@@ -20,10 +20,10 @@ import { countrySearchText } from './src/countries';
 import { formatDecimal, formatPrice } from './src/format';
 import { t } from './src/i18n';
 import { colors } from './src/theme';
-import { countWines } from './src/stats';
+import { bottleCount, countWines, filterByType } from './src/stats';
 import { useAccount } from './src/useAccount';
 import {
-  WINE_TYPES, bottlesDrunk, inStock, isSameWine, lastBought, lastDrunk, stockValue,
+  TYPE_COLORS, hasLightText, inStock, isSameWine, lastBought, lastDrunk, stockValue,
   type Drink, type Purchase, type Wine, type WineInput, type WineType,
 } from './src/types';
 
@@ -87,32 +87,23 @@ function Cellar() {
   }, [wines]);
 
   // Flasker i den valgte fane: på lager i Kælder, drukne i Drukket
-  const count = tab === 'drukket' ? bottlesDrunk : inStock;
-
-  // Vintyper med flasker i den valgte fane. Knapperne vises kun, når der er noget at vælge imellem.
-  const typeCounts = useMemo(
-    () => WINE_TYPES
-      .map((type) => ({ type, n: wines.reduce((sum, w) => sum + (w.type === type ? Math.max(0, count(w)) : 0), 0) }))
-      .filter((c) => c.n > 0),
-    [wines, count],
-  );
-  // Er den valgte type tom i denne fane, vises alle vine.
-  const activeType = typeCounts.length > 1 && typeCounts.some((c) => c.type === typeFilter) ? typeFilter : null;
+  const stat = tab === 'drukket' ? 'drunk' : 'stock';
+  const { activeType, types, matching } = useMemo(() => filterByType(wines, stat, typeFilter), [wines, stat, typeFilter]);
 
   // Listen, der vises: filtreret efter fane, vintype og søgning, nyeste først
   const visible = useMemo(() => {
     if (tab === 'indsigt') return [];
     const q = query.trim().toLowerCase();
-    return wines
-      .filter((w) => count(w) > 0 && (!activeType || w.type === activeType))
+    return matching
       .filter((w) => !q || [w.name, w.producer, w.grape, w.region, countrySearchText(w.country), t.types[w.type], w.vintage, w.notes].join(' ').toLowerCase().includes(q))
       .sort((a, b) => (tab === 'kælder'
         ? lastBought(b).localeCompare(lastBought(a))
         : lastDrunk(b).localeCompare(lastDrunk(a))));
-  }, [wines, tab, query, count, activeType]);
+  }, [matching, tab, query]);
 
-  function openNew(scan: boolean) {
-    setForm({ open: true, editId: null, initial: null, scan });
+  /** Åbner formularen og kameraet. Lukker man kameraet, udfylder man selv. */
+  function openNew() {
+    setForm({ open: true, editId: null, initial: null, scan: true });
   }
   function openEdit(w: Wine) {
     const { id, uuid: _uuid, createdAt: _createdAt, ...input } = w;
@@ -202,9 +193,6 @@ function Cellar() {
               <View style={styles.hero}>
                 <Text style={styles.h1}>{t.home.title}</Text>
                 <Text style={styles.lead}>{t.home.tagline}</Text>
-                <Pressable style={styles.addBtn} onPress={() => openNew(false)} accessibilityRole="button">
-                  <Text style={styles.addText}>+ {t.home.addManually}</Text>
-                </Pressable>
               </View>
 
               <View style={styles.bar}>
@@ -219,32 +207,29 @@ function Cellar() {
                   />
                 )}
               </View>
-              {tab !== 'indsigt' && typeCounts.length > 1 && (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerStyle={styles.chips}
-                >
+              {tab !== 'indsigt' && types.length > 1 && (
+                <FilterRow>
                   <FilterChip
                     label={t.home.allTypes}
-                    n={typeCounts.reduce((sum, c) => sum + c.n, 0)}
+                    n={types.reduce((sum, x) => sum + x.bottles, 0)}
                     selected={!activeType}
                     onPress={() => setTypeFilter(null)}
                   />
-                  {typeCounts.map(({ type, n }) => (
+                  {types.map(({ type, bottles }) => (
                     <FilterChip
                       key={type}
                       label={t.types[type]}
-                      n={n}
+                      n={bottles}
+                      color={TYPE_COLORS[type]}
+                      darkText={!hasLightText(type)}
                       selected={activeType === type}
                       onPress={() => setTypeFilter(type)}
                     />
                   ))}
-                </ScrollView>
+                </FilterRow>
               )}
               {visible.length > 0 && (
-                <Text style={styles.count}>{t.home.shown(visible.reduce((sum, w) => sum + count(w), 0))}</Text>
+                <Text style={styles.count}>{t.home.shown(visible.reduce((sum, w) => sum + bottleCount(w, stat), 0))}</Text>
               )}
             </>
           }
@@ -289,7 +274,7 @@ function Cellar() {
         {tab !== 'indsigt' && (
           <Pressable
             style={styles.scanBtn}
-            onPress={() => openNew(true)}
+            onPress={() => openNew()}
             accessibilityRole="button"
             accessibilityLabel={t.home.scan}
           >
@@ -351,17 +336,33 @@ function Cellar() {
   );
 }
 
-function FilterChip({ label, n, selected, onPress }: { label: string; n: number; selected: boolean; onPress: () => void }) {
+function FilterRow({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.chips}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+/** Den valgte knap er helt fyldt med farven. De andre har farven som kant og en lys udgave som bund. */
+function FilterChip({ label, n, selected, onPress, color = colors.wine, darkText = false }: {
+  label: string; n: number; selected: boolean; onPress: () => void; color?: string; darkText?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
       hitSlop={3}
-      style={[styles.chip, selected && styles.chipOn]}
+      style={[styles.chip, { borderColor: color, backgroundColor: selected ? color : `${color}26` }]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={`${label}, ${t.bottles(n)}`}
     >
-      <Text style={[styles.chipText, selected && { color: '#fff' }]}>
+      <Text style={[styles.chipText, selected && { fontWeight: '800', color: darkText ? colors.ink : '#fff' }]}>
         {label} <Text style={styles.chipCount}>{n}</Text>
       </Text>
     </Pressable>
@@ -391,10 +392,6 @@ const styles = StyleSheet.create({
   statLabel: { color: colors.mute, fontSize: 14, marginTop: 2 },
   statDetail: { color: colors.ink, fontSize: 14, fontWeight: '600', marginTop: 4 },
   content: { flex: 1, backgroundColor: colors.bg },
-  addBtn: {
-    alignSelf: 'flex-start', marginTop: 14, borderWidth: 1, borderColor: colors.cream, borderRadius: 22, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center',
-  },
-  addText: { fontSize: 15, fontWeight: '600', color: colors.cream },
   scanBtn: {
     position: 'absolute', right: 20, bottom: 20, width: 64, height: 64, borderRadius: 32, borderWidth: 3, borderColor: '#fff',
     backgroundColor: colors.wine, justifyContent: 'center', alignItems: 'center',
@@ -409,10 +406,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, minHeight: 44, fontSize: 16, color: colors.ink,
   },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-  chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.wine, borderColor: colors.wine },
+  chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, justifyContent: 'center' },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  chipCount: { fontWeight: '500', opacity: 0.75 },
+  chipCount: { fontWeight: '500' },
   count: { fontSize: 13, color: colors.mute, paddingHorizontal: 20, paddingBottom: 10 },
   empty: { textAlign: 'center', color: colors.mute, padding: 32, backgroundColor: colors.bg, fontSize: 15 },
   toast: {

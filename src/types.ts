@@ -14,6 +14,9 @@ export const TYPE_COLORS: Record<WineType, string> = {
   Andet: '#9a8a90',
 };
 
+/** Kun rød er mørk nok til hvid tekst. De andre farver skal have mørk tekst for at kunne læses. */
+export const hasLightText = (type: WineType) => type === 'Rød';
+
 /** Et køb: et antal flasker til samme pris på samme dag. */
 export type Purchase = {
   quantity: number;

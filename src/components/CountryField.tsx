@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COUNTRY_CODES, countrySearchText, type CountryCode } from '../countries';
-import { countryName, language, t } from '../i18n';
+import { countryLabel, countryName, language, t } from '../i18n';
 import { colors } from '../theme';
 import { fieldStyles } from './Fields';
 
@@ -33,7 +33,7 @@ export function CountryField({ value, onChange }: { value: CountryCode | ''; onC
         accessibilityRole="button"
         accessibilityLabel={`${t.form.country}: ${countryName(value) || t.form.countryPlaceholder}`}
       >
-        <Text style={{ fontSize: 16, color: value ? colors.ink : '#a3958f' }}>{countryName(value) || t.form.countryPlaceholder}</Text>
+        <Text style={{ fontSize: 16, color: value ? colors.ink : '#a3958f' }}>{countryLabel(value) || t.form.countryPlaceholder}</Text>
       </Pressable>
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
@@ -67,7 +67,7 @@ export function CountryField({ value, onChange }: { value: CountryCode | ''; onC
                 accessibilityRole="button"
                 accessibilityState={{ selected: item === value }}
               >
-                <Text style={[styles.rowText, item === value && { color: colors.wine, fontWeight: '700' }]}>{countryName(item)}</Text>
+                <Text style={[styles.rowText, item === value && { color: colors.wine, fontWeight: '700' }]}>{countryLabel(item)}</Text>
                 {item === value ? <Text style={styles.check}>✓</Text> : null}
               </Pressable>
             )}
