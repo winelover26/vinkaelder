@@ -10,6 +10,7 @@ import {
 import { AccountBox } from './src/components/AccountBox';
 import { BottleSheet } from './src/components/BottleSheet';
 import { CameraIcon, TabIcon } from './src/components/Icons';
+import { CountryChart } from './src/components/CountryChart';
 import { LoginSheet } from './src/components/LoginSheet';
 import { PrivacyBox } from './src/components/PrivacyBox';
 import { WineCard } from './src/components/WineCard';
@@ -19,6 +20,7 @@ import { countrySearchText } from './src/countries';
 import { formatDecimal, formatPrice } from './src/format';
 import { t } from './src/i18n';
 import { colors } from './src/theme';
+import { countWines } from './src/stats';
 import { useAccount } from './src/useAccount';
 import {
   WINE_TYPES, bottlesDrunk, inStock, isSameWine, lastBought, lastDrunk, stockValue,
@@ -77,9 +79,9 @@ function Cellar() {
   const stats = useMemo(() => {
     const rated = wines.filter((w) => w.rating > 0);
     return {
-      lager: wines.reduce((sum, w) => sum + inStock(w), 0),
+      stock: countWines(wines, 'stock'),
       value: wines.reduce((sum, w) => sum + stockValue(w), 0),
-      drunk: wines.reduce((sum, w) => sum + bottlesDrunk(w), 0),
+      drunk: countWines(wines, 'drunk'),
       avg: rated.length ? formatDecimal(rated.reduce((s, w) => s + w.rating, 0) / rated.length) : '–',
     };
   }, [wines]);
@@ -264,12 +266,15 @@ function Cellar() {
             </>
           ) : undefined}
           ListEmptyComponent={tab === 'indsigt' ? (
-            <View style={styles.stats}>
-              <Stat value={String(stats.lager)} label={t.insights.inStock} />
-              <Stat value={formatPrice(stats.value)} label={t.insights.value} />
-              <Stat value={String(stats.drunk)} label={t.insights.drunk} />
-              <Stat value={stats.avg} label={t.insights.averageStars} />
-            </View>
+            <>
+              <View style={styles.stats}>
+                <Stat value={String(stats.stock.bottles)} label={t.insights.inStock(stats.stock.bottles)} detail={t.insights.wines(stats.stock.wines)} />
+                <Stat value={String(stats.drunk.bottles)} label={t.insights.drunk(stats.drunk.bottles)} detail={t.insights.wines(stats.drunk.wines)} />
+                <Stat value={formatPrice(stats.value)} label={t.insights.value} />
+                <Stat value={stats.avg} label={t.insights.averageStars} />
+              </View>
+              {wines.length > 0 && <CountryChart wines={wines} />}
+            </>
           ) : (
             <Text style={styles.empty}>
               {query
@@ -363,11 +368,12 @@ function FilterChip({ label, n, selected, onPress }: { label: string; n: number;
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
+      {detail ? <Text style={styles.statDetail}>{detail}</Text> : null}
     </View>
   );
 }
@@ -383,6 +389,7 @@ const styles = StyleSheet.create({
   },
   statValue: { color: colors.wine, fontSize: 24, fontWeight: '800' },
   statLabel: { color: colors.mute, fontSize: 14, marginTop: 2 },
+  statDetail: { color: colors.ink, fontSize: 14, fontWeight: '600', marginTop: 4 },
   content: { flex: 1, backgroundColor: colors.bg },
   addBtn: {
     alignSelf: 'flex-start', marginTop: 14, borderWidth: 1, borderColor: colors.cream, borderRadius: 22, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center',

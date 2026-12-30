@@ -7,7 +7,7 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 ## Funktioner
 
 - Fanerne **Kælder**, **Drukket** og **Indsigt**, med søgning i vinene
-- Nøgletal under Indsigt: antal flasker, værdi på lager, antal drukne og gennemsnitlige stjerner
+- Nøgletal under Indsigt: flasker og forskellige vine på lager og drukket, værdi på lager, gennemsnitlige stjerner og flasker pr. land og område
 - Tilføj, redigér og slet, med "Fortryd"
 - Flere flasker af samme vin: "Køb flere" lægger nye flasker oven i, med egen pris og dato
 - "Drik" trækker flasker fra lageret, og du giver stjerner

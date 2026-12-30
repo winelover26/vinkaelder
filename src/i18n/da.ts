@@ -38,9 +38,15 @@ export const da = {
     emptyDrunk: 'Du har ikke markeret nogen flasker som drukket endnu.',
   },
   insights: {
-    inStock: 'flasker på lager',
+    inStock: (n: number): string => (n === 1 ? 'flaske på lager' : 'flasker på lager'),
     value: 'værdi på lager',
-    drunk: 'flasker drukket',
+    drunk: (n: number): string => (n === 1 ? 'flaske drukket' : 'flasker drukket'),
+    wines: (n: number) => (n === 1 ? '1 vin' : `${n} forskellige vine`),
+    byCountry: 'Flasker pr. land',
+    filters: { stock: 'På lager', drunk: 'Drukket', all: 'Alle' },
+    noCountry: 'Uden land',
+    noRegion: 'Uden område',
+    noBottles: 'Der er ingen flasker at vise her endnu.',
     averageStars: 'stjerner i snit',
   },
   messages: {

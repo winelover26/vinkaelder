@@ -35,9 +35,15 @@ export const en: Translation = {
     emptyDrunk: 'You haven’t marked any bottles as enjoyed yet.',
   },
   insights: {
-    inStock: 'bottles in stock',
+    inStock: (n) => (n === 1 ? 'bottle in stock' : 'bottles in stock'),
     value: 'value in stock',
-    drunk: 'bottles enjoyed',
+    drunk: (n) => (n === 1 ? 'bottle enjoyed' : 'bottles enjoyed'),
+    wines: (n) => (n === 1 ? '1 wine' : `${n} different wines`),
+    byCountry: 'Bottles by country',
+    filters: { stock: 'In stock', drunk: 'Enjoyed', all: 'All' },
+    noCountry: 'No country',
+    noRegion: 'No region',
+    noBottles: 'There are no bottles to show here yet.',
     averageStars: 'average stars',
   },
   messages: {

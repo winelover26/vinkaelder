@@ -80,10 +80,8 @@ export const lastBought = (w: Bottles) => w.purchases.reduce((max, p) => ((p.bou
 export const lastDrunk = (w: Bottles) => w.drinks.reduce((max, d) => ((d.drunk ?? '') > max ? d.drunk! : max), '');
 
 /** Samme vin = samme navn, producent og årgang, uanset store og små bogstaver. */
-export function isSameWine(a: WineInput, b: WineInput): boolean {
-  const key = (w: WineInput) => [w.name, w.producer, w.vintage].map((s) => s.trim().toLowerCase()).join('|');
-  return key(a) === key(b);
-}
+export const wineKey = (w: WineInput) => [w.name, w.producer, w.vintage].map((s) => s.trim().toLowerCase()).join('|');
+export const isSameWine = (a: WineInput, b: WineInput) => wineKey(a) === wineKey(b);
 
 /** Dagens dato i lokal tid som YYYY-MM-DD */
 export function today(): string {
