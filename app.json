@@ -2,12 +2,14 @@
   "expo": {
     "name": "Min Vin",
     "slug": "vinkaelder",
+    "scheme": "dk.winelover26.vinkaelder",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
+      "usesAppleSignIn": true,
       "bundleIdentifier": "dk.winelover26.vinkaelder",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -84,7 +86,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-web-browser",
+      "expo-apple-authentication"
     ],
     "locales": {
       "da": "./languages/da.json",

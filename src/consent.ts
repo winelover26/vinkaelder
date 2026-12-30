@@ -3,10 +3,11 @@ import { Alert, Linking } from 'react-native';
 import { t } from './i18n';
 
 /**
- * Samtykke til at sende etiketbilleder til AI-tjenesten.
+ * Samtykke til at sende etiketbilleder til AI-tjenesten og fakta om scannede vine til vindatabasen.
  * Apple kræver et tydeligt ja, før billedet sendes (App Review Guideline 5.1.2).
  */
-const KEY = 'scanConsentAt';
+// Nyt navn, når teksten ændres, så alle bliver spurgt igen. Det første hed 'scanConsentAt'.
+const KEY = 'scanConsentAt2';
 
 /** Privatlivspolitikkens adresse. Er den ikke sat i .env, vises linket ikke. */
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;

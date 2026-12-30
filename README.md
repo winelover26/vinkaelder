@@ -11,7 +11,9 @@ Bygget med **Expo (React Native)** og **TypeScript**, med AI som udviklingspartn
 - Tilføj, redigér og slet, med "Fortryd"
 - Flere flasker af samme vin: "Køb flere" lægger nye flasker oven i, med egen pris og dato
 - "Drik" trækker flasker fra lageret, og du giver stjerner
-- Alle data gemmes **lokalt på telefonen** (SQLite). Der er ingen login. Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
+- Alle data gemmes **lokalt på telefonen** (SQLite), så appen virker uden net og uden login
+- **Frivilligt login** med Apple, Google eller en kode på mail: vinene gemmes på kontoen og kan hentes på en ny telefon
+- Kun når du scanner en etiket, sendes billedet til scan-serveren og videre til Claude (Anthropic)
 - **Etiket-scanning med AI** (kræver scan-serveren i `supabase/`): tag et billede af etiketten, så udfyldes navn, producent, årgang, drue og region automatisk
 
 ## Kom i gang (Windows)
@@ -44,8 +46,12 @@ Sådan tilføjes et sprog, fx tysk:
 App.tsx                    Hovedskærm: nøgletal, faner, søgning og liste
 src/db.ts                  Database (SQLite): opret, hent, gem, slet
 src/types.ts               Datatyper og beregning af lager og værdi
+src/cloud.ts               Login og forbindelsen til skyen (Supabase)
+src/sync.ts                Synkronisering: den nyeste udgave af en vin vinder
+src/useAccount.ts          Hvem er logget ind, og hvornår der synkroniseres
 src/i18n/                  Sprogfiler og valg af sprog
 src/format.ts              Datoer og priser i telefonens format
+src/catalog.ts             Sender fakta om scannede vine til den fælles vindatabase
 src/ai.ts                  Etiket-scanning (kalder en server, der skjuler API-nøglen)
 supabase/                  Scan-server og database (Supabase, Frankfurt), se supabase/README.md
 server/                    Tidligere scan-server (Cloudflare Worker)
@@ -58,4 +64,5 @@ src/components/Stars       Stjernevurdering
 
 - [x] Version 1: lokal vinliste med stjerner, priser og datoer
 - [x] Version 2: AI-scanning af etiketter via en lille server
+- [x] Login og vine gemt på kontoen (se opsætning i supabase/README.md)
 - [ ] Version 3: app-ikon, skærmbilleder og udgivelse på App Store

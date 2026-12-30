@@ -508,6 +508,19 @@
       "verify_jwt": false,
       "import_map": "./functions/scan/deno.json",
       "entrypoint": "./functions/scan/index.ts"
+    },
+    // verify_jwt er slået fra, fordi funktionen selv kontrollerer login-beviset (auth: 'user').
+    "delete-account": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/delete-account/deno.json",
+      "entrypoint": "./functions/delete-account/index.ts"
+    },
+    "save-wine": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/save-wine/deno.json",
+      "entrypoint": "./functions/save-wine/index.ts"
     }
   }
 }

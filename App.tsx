@@ -7,14 +7,18 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   addPurchase, addWine, deleteWine, drinkWine, getWines, mergeIntoWine, migrateDbIfNeeded, restoreWine, updateWine,
 } from './src/db';
+import { AccountBox } from './src/components/AccountBox';
 import { BottleSheet } from './src/components/BottleSheet';
 import { CameraIcon, TabIcon } from './src/components/Icons';
+import { LoginSheet } from './src/components/LoginSheet';
 import { PrivacyBox } from './src/components/PrivacyBox';
 import { WineCard } from './src/components/WineCard';
 import { WineForm } from './src/components/WineForm';
+import { supabase } from './src/cloud';
 import { formatDecimal, formatPrice } from './src/format';
 import { t } from './src/i18n';
 import { colors } from './src/theme';
+import { useAccount } from './src/useAccount';
 import {
   WINE_TYPES, bottlesDrunk, inStock, isSameWine, lastBought, lastDrunk, stockValue,
   type Drink, type Purchase, type Wine, type WineInput, type WineType,
@@ -52,7 +56,15 @@ function Cellar() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const reload = useCallback(async () => setWines(await getWines(db)), [db]);
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { getWines(db).then(setWines); }, [db]);
+
+  const account = useAccount(db, reload);
+  const [loginOpen, setLoginOpen] = useState(false);
+  /** Efter hver ændring: vis den, og send den til kontoen i baggrunden. */
+  async function changed() {
+    await reload();
+    account.sync();
+  }
 
   function showToast(msg: string, undo?: Wine) {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -100,7 +112,7 @@ function Cellar() {
     setForm({ open: true, editId: null, initial: null, scan });
   }
   function openEdit(w: Wine) {
-    const { id, createdAt, ...input } = w;
+    const { id, uuid: _uuid, createdAt: _createdAt, ...input } = w;
     setForm({ open: true, editId: id, initial: input, scan: false });
   }
 
@@ -108,7 +120,7 @@ function Cellar() {
     setForm((f) => ({ ...f, open: false }));
     setTab(stock > 0 ? 'kælder' : 'drukket');
     setTypeFilter(null); // så den gemte vin altid kan ses
-    await reload();
+    await changed();
     showToast(msg);
   }
 
@@ -144,7 +156,7 @@ function Cellar() {
   async function handleBuy(w: Wine, p: Purchase) {
     setSheet(null);
     await addPurchase(db, w.id, p);
-    await reload();
+    await changed();
     setTab('kælder');
     showToast(t.messages.nowHave(inStock(w) + p.quantity));
   }
@@ -152,7 +164,7 @@ function Cellar() {
   async function handleDrink(w: Wine, d: Drink, rating: number, notes: string) {
     setSheet(null);
     await drinkWine(db, w.id, d, rating, notes);
-    await reload();
+    await changed();
     const left = inStock(w) - d.quantity;
     if (left === 0) setTab('drukket');
     showToast(left > 0 ? t.messages.cheersLeft(left) : t.messages.cheersLast);
@@ -160,14 +172,14 @@ function Cellar() {
 
   async function handleDelete(w: Wine) {
     await deleteWine(db, w.id);
-    await reload();
+    await changed();
     showToast(t.messages.deleted(w.name), w);
   }
 
   async function handleUndo() {
     if (toast?.undo) {
       await restoreWine(db, toast.undo);
-      await reload();
+      await changed();
     }
     setToast(null);
   }
@@ -244,7 +256,12 @@ function Cellar() {
               />
             </View>
           )}
-          ListFooterComponent={tab === 'indsigt' ? <PrivacyBox /> : undefined}
+          ListFooterComponent={tab === 'indsigt' ? (
+            <>
+              {supabase && <AccountBox account={account} onLogin={() => setLoginOpen(true)} />}
+              <PrivacyBox />
+            </>
+          ) : undefined}
           ListEmptyComponent={tab === 'indsigt' ? (
             <View style={styles.stats}>
               <Stat value={String(stats.lager)} label={t.insights.inStock} />
@@ -303,6 +320,8 @@ function Cellar() {
           );
         })}
       </SafeAreaView>
+
+      {loginOpen && <LoginSheet onClose={() => setLoginOpen(false)} />}
 
       {sheet && (
         <BottleSheet

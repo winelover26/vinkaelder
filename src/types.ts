@@ -26,6 +26,7 @@ export type Drink = {
 
 export type Wine = {
   id: number;
+  uuid: string; // ens på alle telefoner, bruges til synkronisering
   name: string;
   producer: string;
   vintage: string;
@@ -39,7 +40,7 @@ export type Wine = {
   createdAt: string;
 };
 
-export type WineInput = Omit<Wine, 'id' | 'createdAt'>;
+export type WineInput = Omit<Wine, 'id' | 'uuid' | 'createdAt'>;
 
 export const emptyWine = (): WineInput => ({
   name: '',

@@ -15,6 +15,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scanLabel, scanningEnabled } from '../ai';
+import { shareScannedWine } from '../catalog';
 import { ensureScanConsent } from '../consent';
 import { parsePrice, priceToText } from '../format';
 import { currencySymbol, t } from '../i18n';
@@ -53,6 +54,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [scanning, setScanning] = useState(false);
   const [scanNote, setScanNote] = useState('');
+  const [scanned, setScanned] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
@@ -61,6 +63,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
     setPurchases(start.purchases.map((p) => ({ quantity: p.quantity, priceText: priceToText(p.price), bought: p.bought })));
     setDrinks(start.drinks);
     setScanNote('');
+    setScanned(false);
     if (startWithScan) scan();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
@@ -105,6 +108,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
         region: prev.region || r.region,
         type: r.type || prev.type,
       }));
+      setScanned(true);
       setScanNote(t.scan.done);
     } catch {
       setScanNote(t.scan.failed);
@@ -133,7 +137,7 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       Alert.alert(t.form.wrongCountTitle, t.form.wrongCountText);
       return;
     }
-    onSave({
+    const wine: WineInput = {
       ...w,
       name: w.name.trim(),
       producer: w.producer.trim(),
@@ -142,7 +146,12 @@ export function WineForm({ visible, initial, isEdit, startWithScan, onSave, onCl
       region: w.region.trim(),
       notes: w.notes.trim(),
       ...bottles,
-    });
+    };
+    onSave(wine);
+    if (scanned) {
+      setScanned(false); // Tryk to gange må ikke tælle som to bekræftelser.
+      shareScannedWine(wine);
+    }
   }
 
   return (
