@@ -26,3 +26,11 @@ export function TabIcon({ name, color, size = 24 }: Props & { name: keyof typeof
     </Svg>
   );
 }
+
+export function ChevronIcon({ color, size = 16, up = false }: Props & { up?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={up ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} stroke={color} strokeWidth={2.5} {...line} />
+    </Svg>
+  );
+}
