@@ -51,6 +51,7 @@ function Cellar() {
   const [tab, setTab] = useState<Tab>('kælder');
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<WineType | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null); // vinen, der er foldet ud
   const [form, setForm] = useState<{ open: boolean; editId: number | null; initial: WineInput | null; scan: boolean }>({
     open: false, editId: null, initial: null, scan: false,
   });
@@ -237,6 +238,9 @@ function Cellar() {
             <View style={{ paddingHorizontal: 16 }}>
               <WineCard
                 wine={item}
+                stat={stat}
+                open={openId === item.id}
+                onToggle={() => setOpenId((id) => (id === item.id ? null : item.id))}
                 onEdit={() => openEdit(item)}
                 onBuy={() => setSheet({ wine: item, mode: 'buy' })}
                 onDrink={() => setSheet({ wine: item, mode: 'drink' })}
